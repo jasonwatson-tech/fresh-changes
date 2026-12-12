@@ -280,6 +280,21 @@ input[type=range]{accent-color:var(--red);width:110px;height:44px}
 @media(prefers-reduced-motion:reduce){.card.flash,.sec.flash>.sh h2{animation:none}}
 .keys{position:fixed;right:16px;bottom:16px;z-index:50;background:var(--card);color:var(--cardink);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:min(360px,calc(100vw - 32px))}
 .keys[hidden]{display:none}.keys h3{margin:0 0 8px}.keys dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px;font-size:15px}.keys dt{font-weight:700}.keys dd{margin:0}
+
+select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:6px;min-height:30px;padding:2px 4px;align-self:center;cursor:pointer}
+.pwarn{flex:1 1 100%;margin:4px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,200,120,.12);border:1px solid rgba(255,200,120,.45);color:#ffe2bd;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pwarn b{color:#fff}.ghost.sm{min-height:34px;font-size:14px;padding:0 12px;border-radius:99px}
+.sn.warn small{color:#ffc98a}
+.pick,.vpk{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;display:grid;gap:6px}
+.pick p,.vpk p{margin:0;font-size:13px;color:var(--mute)}
+.pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}
+.pkl button{display:grid;gap:0;min-height:44px;background:var(--panel);color:var(--cardink);border:1.5px solid transparent;border-radius:8px;padding:4px;cursor:pointer}
+.pkl button b{font:700 17px/1.1 "Barlow Condensed",Barlow,sans-serif}.pkl button span{font-size:12px;color:var(--mute)}
+.pkl button:hover,.vpl button:hover{border-color:var(--red)}.pkl button[aria-current=true]{border-color:var(--line);opacity:.6}
+.pkno{min-height:40px;background:transparent;border:0;color:var(--cardink);font-weight:600;font-size:14px;cursor:pointer}
+.vpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));grid-auto-rows:max-content;gap:4px;max-height:320px;overflow-y:auto}
+.vpl button{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;background:var(--panel);color:var(--cardink);border:1.5px solid transparent;border-radius:8px;padding:4px 2px;cursor:pointer}
+.vpl button[aria-pressed=true]{border-color:var(--red)}.vpl svg{display:block;flex:none;width:64px;height:76px}.vpl small{font-size:11px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -547,6 +562,7 @@ const melOK=(c,m)=>m==null||melTones(c).includes(m);
 const START={chorus:b=>force(b)||b.k==='med'?0:off(b)===0?(b.k==='dia'?3:.6):b.deg===3?2:b.deg===5?1:0,verse:b=>off(b)===0&&b.k==='dia'?3:b.fn==='T'?(b.deg===5&&b.k==='dia'?1.5:b.deg===2?.3:.6):b.k==='dia'&&b.deg===3?1:b.fn==='PD'?.5:.2,bridge:b=>off(b)===0?.05:b.fn==='PD'?2:b.k==='bor'?1.6:b.fn==='T'?1:.5};
 function wpick(c,ws){const t=ws.reduce((a,b)=>a+b,0);if(!(t>0))return null;let r=Math.random()*t;for(let i=0;i<c.length;i++){r-=ws[i];if(r<=0&&ws[i]>0)return c[i]}for(let i=c.length-1;i>=0;i--)if(ws[i]>0)return c[i];return null}
 const cl=c=>({...c,r:Math.random()});
+const VALTS=new WeakMap();
 const lastTarget=(seq,ctx)=>(ctx.role==='bridge'||ctx.phrase==='close')&&ctx.next?ctx.next:seq[0];
 function sampleSec(P,N,o,L,ctx){
  const seq=[],mel=ctx.mel||[];
@@ -780,7 +796,7 @@ function voiceSec(seq,tpc,style,anchor,loop,o){
   for(const v of pool){const k=v.fr.join();if(seen.has(k))continue;seen.add(k);alts.push(v)}
   const sc=v=>v.cost+(prev?vmove(prev,v,bm):0)+(next?vmove(v,next,bm):0);
   const top=pick[i],rest=alts.filter(v=>v!==top&&v.fr.join()!==top.fr.join()).sort((a,b)=>sc(a)-sc(b)).slice(0,11);
-  const list=[top,...rest];c.vn=list.length;const k=((c.vo||0)%list.length+list.length)%list.length;pick[i]=list[k]});
+  const list=[top,...rest];c.vn=list.length;VALTS.set(c,list);const k=((c.vo||0)%list.length+list.length)%list.length;pick[i]=list[k]});
  seq.forEach((c,i)=>{const v=pick[i];c.v=v;if(!c.own){if(v.q)c.q=v.q;if(v.bass!=null)c.ib=md(v.bass-tpc);else delete c.ib}else if(c.bass==null&&!c.fix){if(v.bass!=null)c.ib=md(v.bass-tpc);else delete c.ib}c.em=o&&o.inner?embel(c,v,tpc):null});
 }
 // The player's own chords: fret shapes such as xx5705 or x-10-12-11-10-x, and names such as F#m7b5 or C/E
@@ -947,7 +963,7 @@ function explain(c,i,seq,t,id,nx){
 }
 function card(s,c,i,t,mel){
  const r=md(t.pc-CAPO+off(c)),nm=chordName(c,t,S.mode),lk=!!s.locks[i],ts=shapeT(),em=c.em?`${rootName(c,t)}${SYM[c.em.q]}`:'',kc=c.own&&c.k==='own'?'own':off(c)===0&&c.k==='dia'?'home':c.k;
- return`<article class="card k-${kc}${lk?' locked':''}" data-i="${i}"><div class="rn"><span>${esc(S.romanFirst?nm:roman(c))}</span><span>${mel!=null?`<i>melody ${esc(spellPc(t,mel,S.mode))}</i> `:''}<small class="du">${durTxt(durOf(s,i))}</small></span></div><div class="nm">${esc(S.romanFirst?roman(c):nm)}</div>${CAPO?`<div class="cshape"><span>Play</span> <b>${esc(chordName(c,ts,S.mode))}</b> <span>shape · capo ${CAPO}</span></div>`:''}<span class="tag">${esc(tagOf(c))}</span><button class="dg" data-a="hear" aria-label="Hear ${esc(nm)}">${diagram(c.v,r,CAPO)}</button><div class="vs" title="${esc(vlabel(c.v))}">${CAPO?`<b>${esc(chordName(c,ts,S.mode))} shape, capo ${CAPO}</b>`:esc(vlabel(c.v))} · ${frStr(c.v.fr)}</div>${LASTSW&&LASTSW.id===s.id&&LASTSW.i===i?`<button class="undo1" data-a="undo1">↶ Undo swap (back to ${esc(prevName(s,i,t))})</button>`:''}${em?`<div class="em">Move: ${esc(nm)} → ${esc(em)} → ${esc(nm)}</div>`:''}<div class="nt">${tonesSp(c,t).map(esc).join(' ')}</div><div class="acts"><button data-a="swap"${lk?' disabled':''}>Swap</button><button data-a="voice" title="Try another fingering of the same chord" aria-label="Next voicing of ${esc(nm)}"${c.vn>1?'':' disabled'}>Voicing${c.vn>1?`<small class="vc">${((c.vo||0)%c.vn+c.vn)%c.vn+1} of ${c.vn}</small>`:''}</button><button data-a="lock" aria-pressed="${lk}">${lk?'Locked':'Lock'}</button><button data-a="edit">Edit</button></div></article>`;
+ return`<article class="card k-${kc}${lk?' locked':''}" data-i="${i}"><div class="rn"><span>${esc(S.romanFirst?nm:roman(c))}</span><span>${mel!=null?`<i>melody ${esc(spellPc(t,mel,S.mode))}</i> `:''}${durSel(s,i)}</span></div><div class="nm">${esc(S.romanFirst?roman(c):nm)}</div>${CAPO?`<div class="cshape"><span>Play</span> <b>${esc(chordName(c,ts,S.mode))}</b> <span>shape · capo ${CAPO}</span></div>`:''}<span class="tag">${esc(tagOf(c))}</span><button class="dg" data-a="hear" aria-label="Hear ${esc(nm)}">${diagram(c.v,r,CAPO)}</button><div class="vs" title="${esc(vlabel(c.v))}">${CAPO?`<b>${esc(chordName(c,ts,S.mode))} shape, capo ${CAPO}</b>`:esc(vlabel(c.v))} · ${frStr(c.v.fr)}</div>${LASTSW&&LASTSW.id===s.id&&LASTSW.i===i?`<button class="undo1" data-a="undo1">↶ Undo swap (back to ${esc(prevName(s,i,t))})</button>`:''}${em?`<div class="em">Move: ${esc(nm)} → ${esc(em)} → ${esc(nm)}</div>`:''}<div class="nt">${tonesSp(c,t).map(esc).join(' ')}</div>${pickHTML(s,c,i,t,r)}<div class="acts"${PICKC&&PICKC.id===s.id&&PICKC.i===i?' hidden':''}><button data-a="swap"${lk?' disabled':''}>Swap</button><button data-a="voice" title="Try another fingering of the same chord" aria-label="Next voicing of ${esc(nm)}"${c.vn>1?'':' disabled'}>Voicing${c.vn>1?`<small class="vc">${((c.vo||0)%c.vn+c.vn)%c.vn+1} of ${c.vn}</small>`:''}</button><button data-a="lock" aria-pressed="${lk}">${lk?'Locked':'Lock'}</button><button data-a="edit">Edit</button></div></article>`;
 }
 const FNL={T:'T',PD:'PD',D:'D',C:'colour'};
 function phraseOf(s){
@@ -965,7 +981,7 @@ function render(){
  const act=SONG.map(sec).filter(s=>s&&s.on&&s.seq.length&&(partOf(s.id)===s.id||on(partOf(s.id))));
  let capoBack=0;if(!CAPO&&S.capoBack!==false&&S.capo===0){const cb=S.capoBack??'auto';try{capoBack=cb==='auto'?bestCapo():+cb}catch(e){capoBack=0}}
  $('#song').innerHTML=(CAPO?`<div class="capobar" role="note"><b>Capo on fret ${CAPO}</b><span>Big names are what you hear. The red line on each card is the shape you play with the capo on. Diagrams are drawn relative to the capo.</span><button type="button" data-capo0>Play without capo</button></div>`:capoBack?`<div class="capobar off" role="note"><b>No capo</b><span>Shapes are at real pitch. A capo on fret ${capoBack} gives you more open chords.</span><button type="button" data-capoback>Put capo back on fret ${capoBack}</button></div>`:'')+act.map(s=>{const lb=lineB(s.id)&&sec(lineB(s.id)).on,mel=melArr(s),top=s.seq.map(c=>nameAt(Math.max(...sp2(c.v)),c,t)),bas=s.seq.map(c=>nameAt(Math.min(...sp2(c.v)),c,t)),n=lb?secName(s.id)+' A':secName(s.id),qa=lb?`<span class="qa">question: ends open on ${esc(roman(s.seq[s.seq.length-1]))}</span>`:partOf(s.id)!==s.id?`<span class="qa">answer: ${esc(roman(s.seq[s.seq.length-2]||s.seq[0]))} → ${esc(roman(s.seq[s.seq.length-1]))}${off(s.seq[s.seq.length-1])===0?' closes home':''}</span>`:'';
-  return`<section class="sec${partOf(s.id)!==s.id?' lb':''}" data-s="${s.id}"><div class="sh"><h2>${n}${qa}</h2><label class="mini">Chords <select data-a="len">${LENS.map(x=>`<option${x===s.len?' selected':''}>${x}</option>`).join('')}</select></label><button class="ghost" data-a="play" aria-pressed="${PL.on&&PL.only===s.id}">${PL.on&&PL.only===s.id?'Stop':'Play '+n.replace(/^\w/,c=>c.toLowerCase())}</button><button class="ghost" data-a="regen">${lb?'New A and B':'New '+n.replace(/^\w/,c=>c.toLowerCase())}</button>${undoLabel(s)?`<button class="ghost" data-a="undo" title="Ctrl+Z or Cmd+Z">Undo ${esc(undoLabel(s))}</button>`:''}${lineB(s.id)&&!sec(lineB(s.id)).on?`<button class="ghost addb" data-a="addb">+ Add B line (answer)</button>`:''}${partOf(s.id)!==s.id?`<button class="ghost" data-a="delb">Remove B</button>`:''}<button class="ghost" data-a="ownt" aria-expanded="false">Your chords and melody</button><p class="topv">${esc(lb?phraseOf(s).replace(/ · [^·]*$/,' · open ending, line B answers it'):phraseOf(s))}<br>Top voice: <b>${top.map(esc).join(' → ')}</b> · Bass: <b>${bas.map(esc).join(' → ')}</b></p></div>
+  return`<section class="sec${partOf(s.id)!==s.id?' lb':''}" data-s="${s.id}"><div class="sh"><h2>${n}${qa}</h2><label class="mini">Chords <select data-a="len">${LENS.map(x=>`<option${x===s.len?' selected':''}>${x}</option>`).join('')}</select></label><button class="ghost" data-a="play" aria-pressed="${PL.on&&PL.only===s.id}">${PL.on&&PL.only===s.id?'Stop':'Play '+n.replace(/^\w/,c=>c.toLowerCase())}</button><button class="ghost" data-a="regen">${lb?'New A and B':'New '+n.replace(/^\w/,c=>c.toLowerCase())}</button>${undoLabel(s)?`<button class="ghost" data-a="undo" title="Ctrl+Z or Cmd+Z">Undo ${esc(undoLabel(s))}</button>`:''}${lineB(s.id)&&!sec(lineB(s.id)).on?`<button class="ghost addb" data-a="addb">+ Add B line (answer)</button>`:''}${partOf(s.id)!==s.id?`<button class="ghost" data-a="delb">Remove B</button>`:''}<button class="ghost" data-a="ownt" aria-expanded="false">Your chords and melody</button><p class="topv">${esc(lb?phraseOf(s).replace(/ · [^·]*$/,' · open ending, line B answers it'):phraseOf(s))}<br>Top voice: <b>${top.map(esc).join(' → ')}</b> · Bass: <b>${bas.map(esc).join(' → ')}</b></p>${phraseWarn(s,n)}</div>
   <form class="own" hidden><label>Your chords, one per slot, _ to let the tool choose<input type="text" data-f="own" value="${esc(s.own)}" placeholder="Am7  xx5705  _  _" autocomplete="off" spellcheck="false"></label><label>Melody notes, one per chord<input type="text" data-f="mel" value="${esc(s.mel)}" placeholder="E  G  _  B" autocomplete="off" spellcheck="false"></label><div class="btns"><button class="go2" type="submit">Use these</button><button class="ghost" type="button" data-a="key">Find a key</button></div><p class="err"></p></form>
   <div class="cards${s.len===6?' n6':s.len===3?' n3':''}">${s.seq.map((c,i)=>card(s,c,i,t,mel[i])).join('')}</div></section>`}).join('')||'<p>Turn on at least one section above.</p>';
  const all=act.flatMap(s=>s.seq),parts=[];
@@ -1024,13 +1040,14 @@ function undo(s){const st=UNDO[s.id];if(!st||!st.length)return false;const u=st.
 function prevName(s,i,t){const st=UNDO[s.id];if(!st||!st.length)return'';try{const c=JSON.parse(st[st.length-1].d).seq[i];return c?chordName(c,t,S.mode):''}catch(e){return''}}
 function undoLabel(s){const st=UNDO[s.id];return st&&st.length?st[st.length-1].what:''}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z'||e.shiftKey)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if($('#song').closest('[hidden]'))return;let id=null;while(UORD.length){const k=UORD.pop();if(UNDO[k]&&UNDO[k].length){id=k;break}}if(!id||!UNDO[id]||!UNDO[id].length)return;e.preventDefault();undo(sec(id))});
+song.addEventListener('change',e=>{if(e.target.dataset.a!=='dur')return;const s=sec(e.target.closest('.sec').dataset.s),i=+e.target.closest('.card').dataset.i;snap(s,'bar change',i);if(!s.dur||s.dur.length!==s.len)s.dur=Array.from({length:s.len},(_,k)=>durOf(s,k));s.dur[i]=+e.target.value;render();save()});
 song.addEventListener('change',e=>{if(e.target.dataset.a!=='len')return;const s=sec(e.target.closest('.sec').dataset.s);snap(s,'length change');LASTSW=null;s.len=+e.target.value;s.locks=s.locks.slice(0,s.len);msg=genOne(s.id)?'':'Nothing fits that length with these locks.';applyCol();render()});
 song.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,cd=f.closest('.card'),t=T();
  if(f.classList.contains('edit')){
   const s=sec(cd.closest('.sec').dataset.s),i=+cd.dataset.i,val=f.querySelector('input').value.trim(),c=val&&toChord(val,t,S.mode);
   if(!c){f.querySelector('p').textContent='Try a name like F#m7 or a shape like xx5705';return}
-  snap(s,'edit',i);LASTSW=null;s.seq[i]=c;s.locks[i]=c;const toks=s.own?s.own.split(/\s+/):[];while(toks.length<s.len)toks.push('_');toks[i]=val;s.own=toks.slice(0,s.len).join('  ');render();return;
+  snap(s,'edit',i);LASTSW=null;PICKV=null;s.seq[i]=c;s.locks[i]=c;const toks=s.own?s.own.split(/\s+/):[];while(toks.length<s.len)toks.push('_');toks[i]=val;s.own=toks.slice(0,s.len).join('  ');render();return;
  }
  const s=sec(f.closest('.sec').dataset.s),err=f.querySelector('.err');
  s.own=f.querySelector('[data-f=own]').value.trim();s.mel=f.querySelector('[data-f=mel]').value.trim();
@@ -1058,10 +1075,14 @@ song.addEventListener('click',e=>{
   const k=suggestKey(chs,TONICS);S.tonic=k.t;S.mode=k.m;syncCtl();f.querySelector('.err').textContent=`Best fit: ${keyLabel(k.t,k.m)}. Press Use these to build around your chords.`}
  else if(a==='lock'){s.locks[i]=s.locks[i]?null:s.seq[i];render()}
  else if(a==='voice'){const c=s.seq[i];c.vo=((c.vo||0)+1)%(c.vn||1);render();save();const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=voice]`);if(nb)nb.focus();try{ensureAC();strum(c.v,AC.currentTime+.02,'D',1,2.4)}catch(err){}}
- else if(a==='swap'){const q=rerollChord(S,s.seq,i,s.locks,ctxFor(s.id));if(!q){flash(cd,'Nothing else fits between its neighbours');return}snap(s,'swap',i);LASTSW={id:s.id,i};s.seq=q;applyCol();render();save();const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=undo1]`);if(nb)nb.focus()}
+ else if(a==='swap'){const q=rerollChord(S,s.seq,i,s.locks,ctxFor(s.id));if(!q){PICKC={id:s.id,i};PICKV=null;render();const pk=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] .pick button`);if(pk)pk.focus();return}snap(s,'swap',i);LASTSW={id:s.id,i};s.seq=q;applyCol();render();save();const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=undo1]`);if(nb)nb.focus()}
  else if(a==='undo'||a==='undo1'){const u=undo(s);if(u&&u.i!=null){const c=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${u.i}"]`);if(c)flash(c,'Back to the previous chord')}}
  else if(a==='edit'){cd.querySelector('.acts').outerHTML=`<form class="edit"><input type="text" placeholder="Am7 or xx5705" aria-label="Chord name or fret shape" autocomplete="off" spellcheck="false"><p></p><div><button class="ok" type="submit">Set</button><button class="no" type="button" data-a="cancel">Cancel</button></div></form>`;cd.querySelector('.edit input').focus()}
- else if(a==='cancel')render();
+ else if(a==='cancel'){PICKC=null;PICKV=null;render()}
+ else if(a==='pick'){const b0=buildPool(S.mode).dia[+b.dataset.d];if(!b0)return;snap(s,'pick',i);LASTSW={id:s.id,i};const c=cl(b0);s.seq[i]=c;s.locks[i]=c;PICKC=null;PICKV={id:s.id,i};applyCol();render();save();try{ensureAC();strum(s.seq[i].v,AC.currentTime+.02,'D',1,2.4)}catch(err){}const vp=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] .vpk button`);if(vp)vp.focus()}
+ else if(a==='vpick'){const c=s.seq[i];c.vo=+b.dataset.k;render();save();try{ensureAC();strum(c.v,AC.currentTime+.02,'D',1,2.4)}catch(err){}const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=vpick][data-k="${c.vo}"]`);if(nb)nb.focus()}
+ else if(a==='vdone'){PICKV=null;render()}
+ else if(a==='fixbars'){snap(s,'bar change');fitBars(s,+b.dataset.to);render();save()}
 });
 $('#hist').onclick=e=>{
  const r=e.target.closest('[data-h]'),k=e.target.closest('[data-k]');
@@ -1087,7 +1108,7 @@ function buf(m){
  for(let i=0;i<len;i++){const nx=(idx+1)%n,v=ring[idx];d[i]=v;ring[idx]=k*(v+ring[nx]);idx=nx}
  const b=AC.createBuffer(1,len,sr);b.getChannelData(0).set(d);return BUF[m]=b;
 }
-function note(m,t,vel,dur){m+=CAPO;const s=AC.createBufferSource();s.buffer=buf(m);const g=AC.createGain();g.gain.setValueAtTime(vel,t);g.gain.setTargetAtTime(0,t+dur,.06);s.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.5)}
+function note(m,t,vel,dur){m+=CAPO;const s=AC.createBufferSource();s.buffer=buf(m);const g=AC.createGain();g.gain.setValueAtTime(vel,t);g.gain.setTargetAtTime(0,t+dur,.06);s.connect(g);g.connect(PL.on&&PL.bus?PL.bus:master);s.start(t);s.stop(t+dur+.5)}
 function strum(v,t,dir,vel,dur){
  let idx=v.fr.map((f,i)=>f===X?-1:i).filter(i=>i>=0);if(dir==='U')idx=idx.slice(-4).reverse();
  idx.forEach((s,k)=>note(OPENS[s]+v.fr[s],t+k*(dir==='U'?.009:.014),vel*(dir==='U'?.55:.8)*(1-k*.03),dur));
@@ -1134,11 +1155,11 @@ function playUI(){
  $('#pico').innerHTML=PL.on&&!PL.only?'<rect x="3" y="3" width="10" height="10" rx="1"/>':'<path d="M3 1.5v13l11-6.5z"/>';
  document.querySelectorAll('.sec').forEach(se=>{const b=se.querySelector('[data-a=play]'),me=PL.on&&PL.only===se.dataset.s,n=secName(se.dataset.s).toLowerCase();if(b){b.setAttribute('aria-pressed',String(me));b.textContent=me?'Stop':'Play '+n}});
 }
-function stop(){PL.on=false;clearInterval(PL.timer);PL.q=[];PL.cur=null;document.querySelectorAll('.card.on,.sc.on').forEach(e=>e.classList.remove('on'));playUI()}
+function stop(){PL.on=false;clearInterval(PL.timer);if(PL.bus){const b=PL.bus;PL.bus=null;try{const n=AC.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.setTargetAtTime(0,n,.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},300)}catch(e){try{b.disconnect()}catch(_){}}}PL.q=[];PL.cur=null;document.querySelectorAll('.card.on,.sc.on').forEach(e=>e.classList.remove('on'));playUI()}
 function start(only){
  if(PL.on)stop();
  try{ensureAC()}catch(e){$('#ptx').textContent='No audio here';return}
- Object.assign(PL,{on:true,only:only||null,k:0,end:0,q:[],next:AC.currentTime+.08});
+ Object.assign(PL,{on:true,only:only||null,k:0,end:0,q:[],next:AC.currentTime+.08});PL.bus=AC.createGain();PL.bus.connect(master);
  PL.timer=setInterval(tick,25);tick();requestAnimationFrame(ui);playUI();
 }
 $('#play').onclick=()=>{if(PL.on&&!PL.only)stop();else start(null)};
@@ -1710,11 +1731,46 @@ $('#otimer').onclick=()=>{const b=$('#otimer');if(otimer){clearInterval(otimer);
 $('#otext').oninput=e=>{senseTrack();const sh=curSheet();if(sh){sh.obj=e.target.value;clearTimeout(lt);lt=setTimeout(save,400)}};
 newPrompt();
 
+// v24: bars per chord, phrase check, in-key picker and voicing picker
+let PICKC=null,PICKV=null;
+const DURS=[[2,'½ bar'],[4,'1 bar'],[6,'1½ bars'],[8,'2 bars'],[12,'3 bars'],[16,'4 bars']];
+function durSel(s,i){const d=durOf(s,i),L=DURS.some(x=>x[0]===d)?DURS:[...DURS,[d,durTxt(d)]].sort((a,b)=>a[0]-b[0]);
+ return`<select class="du" data-a="dur" aria-label="Length of this chord">${L.map(([v,l])=>`<option value="${v}"${v===d?' selected':''}>${l}</option>`).join('')}</select>`}
+const secBeats=s=>s.seq.reduce((a,c,i)=>a+durOf(s,i),0);
+const phraseOK=tot=>tot%16===0;
+const barsTxt=b=>b===1?'1 bar':(b%1?String(b).replace('.5','½'):b)+' bars';
+function phraseWarn(s,n){
+ const tot=secBeats(s);if(phraseOK(tot))return'';
+ const bars=tot/4,up=Math.ceil(tot/16)*16,dn=Math.floor(tot/16)*16,canDn=dn>=16&&s.seq.length*2<=dn;
+ const why=tot%4?`ends ${tot%4===2?'half':'part of'} a bar early`:`is ${barsTxt(bars)}, and phrases usually run 4, 8 or 16 bars, so it will feel ${tot<up&&(up-tot)<=(tot-dn)||!canDn?'a little short':'a little long'} going into the next section`;
+ return`<p class="pwarn" role="note"><b>Not a complete phrase.</b> ${esc(n)} ${why}. <button type="button" class="ghost sm" data-a="fixbars" data-to="${up}">Make it ${barsTxt(up/4)}</button>${canDn?`<button type="button" class="ghost sm" data-a="fixbars" data-to="${dn}">Make it ${barsTxt(dn/4)}</button>`:''}</p>`;
+}
+// stretch or trim to a whole phrase: extra time goes to restful chords, not to V or secondary dominants
+function fitBars(s,to){
+ s.dur=Array.from({length:s.len},(_,k)=>durOf(s,k));let diff=to-secBeats(s);
+ const rest=i=>{const c=s.seq[i];return!(force(c)||off(c)===7&&FAM[c.b]==='M')};
+ const order=s.seq.map((_,i)=>i).sort((a,b)=>(rest(b)-rest(a))||(s.dur[b]-s.dur[a])||(b-a));
+ let guard=200;
+ while(diff>0&&guard--){const i=order.find(k=>s.dur[k]<16)??s.seq.length-1;const add=Math.min(diff,diff>=4&&s.dur[i]%4===0?4:2,16-s.dur[i]||2);s.dur[i]+=add;diff-=add;order.push(order.splice(order.indexOf(i),1)[0])}
+ while(diff<0&&guard--){const i=s.dur.map((d,k)=>k).sort((a,b)=>s.dur[b]-s.dur[a]||(rest(a)-rest(b)))[0];if(s.dur[i]<=2)break;const cut=Math.min(-diff,s.dur[i]>=8&&-diff>=4?4:2);s.dur[i]-=cut;diff+=cut}
+}
+function pickHTML(s,c,i,t,r){
+ if(PICKC&&PICKC.id===s.id&&PICKC.i===i){
+  const P=buildPool(S.mode).dia,nm=chordName(c,t,S.mode);
+  return`<div class="pick" role="group" aria-label="Choose a chord in key"><p>Nothing else fits between its neighbours. Pick any chord in ${esc(keyLabel(S.tonic,S.mode))}:</p><div class="pkl">${P.map((b,d)=>{const x={...b,q:b.b},n2=chordName(x,t,S.mode);return`<button type="button" data-a="pick" data-d="${d}"${n2===nm?' aria-current="true"':''}><b>${esc(roman(x))}</b><span>${esc(n2)}</span></button>`}).join('')}</div><button type="button" class="pkno" data-a="cancel">Keep ${esc(nm)}</button></div>`;
+ }
+ if(PICKV&&PICKV.id===s.id&&PICKV.i===i){
+  const L=VALTS.get(c)||[c.v],k0=((c.vo||0)%L.length+L.length)%L.length;
+  return`<div class="vpk" role="group" aria-label="Choose a voicing"><p>Pick a voicing, or type your own shape:</p><div class="vpl">${L.map((v,k)=>`<button type="button" data-a="vpick" data-k="${k}" aria-pressed="${k===k0}" title="${esc(vlabel(v))} · ${frStr(v.fr)}">${diagram(v,r,CAPO)}<small>${frStr(v.fr)}</small></button>`).join('')}</div><form class="edit"><input type="text" placeholder="Your shape, like x32010" aria-label="Your own fret shape" autocomplete="off" spellcheck="false"><p></p><div><button class="ok" type="submit">Use shape</button><button class="no" type="button" data-a="vdone">Done</button></div></form></div>`;
+ }
+ return'';
+}
+
 // v23 UI: whole-song strip, folding setup, shortcuts
 function stripHTML(act,t){
  if(!act.length)return'';
  return`<nav class="strip" aria-label="Whole song at a glance">${act.map(s=>{const lb=lineB(s.id)&&sec(lineB(s.id)).on,n=lb?secName(s.id)+' A':secName(s.id),tot=s.seq.reduce((a,c,i)=>a+durOf(s,i),0);
-  return`<div class="srow"><button type="button" class="sn" data-jump="${s.id}">${esc(n)}<small>${tot%4?tot+' beats':tot/4+' bars'}</small></button><ol class="strk">${s.seq.map((c,i)=>{const nm=chordName(c,t,S.mode),rn=roman(c),d=durOf(s,i);
+  return`<div class="srow"><button type="button" class="sn${phraseOK(tot)?'':' warn'}" data-jump="${s.id}"${phraseOK(tot)?'':' title="Not a complete phrase"'}>${esc(n)}<small>${tot%4?tot+' beats':tot/4+' bars'}${phraseOK(tot)?'':' · uneven'}</small></button><ol class="strk">${s.seq.map((c,i)=>{const nm=chordName(c,t,S.mode),rn=roman(c),d=durOf(s,i);
    return`<li style="flex-grow:${d}"><button type="button" class="sc${s.locks[i]?' lk':''}" data-s="${s.id}" data-i="${i}" title="${esc(nm)} · ${esc(rn)} · ${esc(durTxt(d))}"><b>${esc(S.romanFirst?rn:nm)}</b><span>${esc(S.romanFirst?nm:rn)}</span><small>${d%4?d+'b':d/4}</small></button></li>`}).join('')}</ol></div>`}).join('')}</nav>`;
 }
 $('#strip').addEventListener('click',e=>{
@@ -1740,11 +1796,13 @@ let lastSec=null;
 $('#song').addEventListener('mouseover',e=>{const se=e.target.closest('.sec');if(se)lastSec=se.dataset.s});
 $('#song').addEventListener('focusin',e=>{const se=e.target.closest('.sec');if(se)lastSec=se.dataset.s});
 function keyHelp(show){let k=$('#keys');if(!k){document.body.insertAdjacentHTML('beforeend',`<div id="keys" class="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><h3>Keyboard shortcuts</h3><dl><dt>Space</dt><dd>Play or stop the song</dd><dt>L</dt><dd>Loop on or off</dd><dt>R</dt><dd>New chords for the section under the mouse (locked chords stay)</dd><dt>Ctrl+Z</dt><dd>Undo the last change to a section</dd><dt>?</dt><dd>Show or hide this list</dd></dl><button type="button" class="ghost2 sm" id="keysx">Close</button></div>`);k=$('#keys');$('#keysx').onclick=()=>keyHelp(false)}k.hidden=!show}
+let spaceDown=false;
+document.addEventListener('keyup',e=>{if(e.key===' '&&spaceDown){spaceDown=false;e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;
  if($('#tab-song').hidden)return;
- if(e.key===' '){e.preventDefault();if(PL.on)stop();else start(null)}
+ if(e.key===' '){e.preventDefault();if(e.repeat)return;if(tg&&tg.blur&&tg!==document.body)tg.blur();spaceDown=true;if(PL.on)stop();else start(null)}
  else if(e.key==='l'||e.key==='L'){S.loop=!S.loop;$('#loop').checked=S.loop;save()}
  else if(e.key==='r'||e.key==='R'){const id=lastSec&&document.querySelector(`.sec[data-s="${lastSec}"]`)?lastSec:(document.querySelector('.sec')||{dataset:{}}).dataset.s;const b=id&&document.querySelector(`.sec[data-s="${id}"] [data-a=regen]`);if(b)b.click()}
  else if(e.key==='?'){const k=$('#keys');keyHelp(!k||k.hidden)}
