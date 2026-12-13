@@ -130,11 +130,11 @@ button{font:inherit;cursor:pointer;border-radius:8px;min-height:44px}
 .setup.open .more{flex:0 0 auto;order:1}
 .mains{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:flex-end;margin-left:auto;order:2}
 .mains .go{margin-left:0}.quick{min-height:44px;border-radius:99px;display:inline-flex;flex-direction:column;justify-content:center;line-height:1.1;padding:4px 16px}.quick small{font-size:12px;color:var(--mute);font-weight:400}
-.cfv,.myv{border:1.5px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;margin:0 0 16px;color:#f3ece6}.cfv summary,.myv summary{cursor:pointer;font-weight:700;font-size:18px}.cfv .note,.myv .note{color:#e9ddd2;opacity:.9}
+.cfv{border:1.5px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;margin:0 0 16px;color:#f3ece6}.cfv summary{cursor:pointer;font-weight:700;font-size:18px}.cfv .note{color:#e9ddd2;opacity:.9}
 .cfv .ghost2{color:#f3ece6;border-color:rgba(255,255,255,.55)}.cfv label.f{color:#e9ddd2}.cfvc .ghost2{color:var(--cardink);border-color:var(--line)}
 .cfvrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.cfvrow .grow{flex:1 1 320px}.cfvrow input{min-height:44px;width:100%}.cfvrow button{min-height:44px;border-radius:99px}.cfv .err{color:#ffb4b4;margin:6px 0 0}.cfv .err:empty{display:none}
 .cfvout{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}.cfvc{background:var(--card);color:var(--cardink);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.cfvc h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.cfvc .rns{font:700 26px/1.1 "Barlow Condensed",sans-serif}.cfvc .nms{font-size:15px;color:var(--mute)}.cfvc p{margin:0;font-size:15px}.cfvc .b{display:flex;gap:8px;flex-wrap:wrap}.cfvc button{min-height:40px;border-radius:99px}
-.myvlist{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.myvc{background:var(--card);color:var(--cardink);border-radius:12px;padding:10px;width:150px;text-align:center;font-size:13px}.myvc b{display:block;font-size:18px}.myvc button{background:none;border:0;padding:0;width:100%}.myvc svg{width:100%;max-width:110px}
+
 .edit{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 .edit input{min-height:40px;padding:6px 8px}
 .edit div{display:flex;gap:6px}
@@ -348,8 +348,6 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
 .sdwhy{margin:0;padding-left:18px;font-size:15px;display:grid;gap:3px}
 .sdremind{border-left:4px solid var(--red);padding-left:10px}
 .lseed{border-left:4px solid var(--red);padding-left:10px}
-.chipsel select{min-height:32px;padding:2px 6px;margin-left:4px}
-.mywin select{min-height:32px;padding:2px 6px}
 @media (max-width:860px){.sdgrid{grid-template-columns:minmax(0,1fr)}}
 
 </style>
@@ -383,9 +381,9 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
   <label class="f adv">Chord extensions<select id="col"><option value="auto">From the fingering</option><option value="tri">Triads</option><option value="sev">Sevenths</option><option value="rich">Rich (add9, 6, sus)</option></select></label>
   <div class="chips adv" id="secs"><span>Sections</span></div>
   <label class="chip adv"><input type="checkbox" id="inner"> Moving inner voice</label>
-  <div class="chips habits adv"><span>How I write</span><label class="chip" title="Choruses start on vi (Am in C) instead of home"><input type="checkbox" data-hab="shadow"> Chorus starts in shadow</label><label class="chip" title="V is short and never the place a phrase starts or rests"><input type="checkbox" data-hab="punct"> G as punctuation</label><label class="chip" title="Big Roman numerals on every card, chord names small"><input type="checkbox" data-hab="romanFirst"> Numerals first</label><label class="chip" title="Prefer open-string shapes over barre chords"><input type="checkbox" data-hab="openFirst"> Open strings first</label><label class="chip chipsel" title="How often your saved shapes (C/G 332010, Fmaj7 133010, Am walk, F to Fm) are used where they fit. Each new song picks a different mix.">My voicings <select id="myw"><option value="0">Never</option><option value="1">Now and then</option><option value="2">Often</option><option value="3">Every time</option></select></label></div>
+  <div class="chips habits adv"><span>How I write</span><label class="chip" title="Choruses start on vi (Am in C) instead of home"><input type="checkbox" data-hab="shadow"> Chorus starts in shadow</label><label class="chip" title="V is short and never the place a phrase starts or rests"><input type="checkbox" data-hab="punct"> G as punctuation</label><label class="chip" title="Big Roman numerals on every card, chord names small"><input type="checkbox" data-hab="romanFirst"> Numerals first</label><label class="chip" title="Prefer open-string shapes over barre chords"><input type="checkbox" data-hab="openFirst"> Open strings first</label></div>
   <button id="more" class="more" type="button" aria-expanded="false" aria-controls="setup"><span class="mlab">More options</span><span id="setsum" class="setsum"></span></button>
-  <div class="mains"><button id="quick" class="ghost2 quick" type="button" title="Verse and chorus in your key with your voicings, playing right away">Quick start<small>verse + chorus, plays now</small></button><button id="gen" class="go">New song</button></div>
+  <div class="mains"><button id="quick" class="ghost2 quick" type="button" title="Verse and chorus in your key, playing right away">Quick start<small>verse + chorus, plays now</small></button><button id="gen" class="go">New song</button></div>
  </div>
 </div></header>
 
@@ -415,7 +413,7 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
    <h3>2. How far to go</h3>
    <div class="sdfar" id="sdfar" role="group" aria-label="How far from the seed"><button type="button" data-far="close">Close</button><button type="button" data-far="fresh">Fresh</button><button type="button" data-far="far">Far</button></div>
    <p class="note" id="sdfard"></p>
-   <div class="sdrowf"><label class="f grow">Blend: take the chorus from another song<select id="sdblend"></select></label><label class="f">Your home shapes<select id="sdmyw"><option value="0">Never</option><option value="1">Now and then</option><option value="2">Often</option><option value="3">Every time</option></select></label></div>
+   <div class="sdrowf"><label class="f grow">Blend: take the chorus from another song<select id="sdblend"></select></label></div>
    <button type="button" class="go sdgo" id="sdgo">Make a fresh starter</button>
    <h3>3. Your starter</h3>
    <div id="sdres" class="sdres" aria-live="polite"><p class="empty">Your starter appears here: each change with its reason, the open shapes to play, and how many traits it still shares with the seed.</p></div>
@@ -444,7 +442,6 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
   <p class="err" id="cfverr"></p><div id="cfvout" class="cfvout"></div>
  </details>
  <div id="song"></div>
- <details class="myv"><summary>My voicings</summary><p class="note">Used where they fit the chord, as often as you choose: <label class="mywin">How often <select id="myw2"><option value="0">Never</option><option value="1">Now and then</option><option value="2">Often</option><option value="3">Every time</option></select></label>. "Now and then" lets each new song pick a different mix, so they stop showing up every time. Never with a capo on, since they are real-pitch shapes. Click a diagram to hear it.</p><div id="myvlist" class="myvlist"></div></details>
  <p class="hint">Click any diagram to hear that chord. Lock the chords you like, then press New song or New verse to rebuild around them. Edit takes any chord name or fret shape, such as Am7 or xx5705. Changing the key transposes the song. Shortcuts: Space plays or stops, L loops, R gives new chords for the section under the mouse, ? lists them all.</p>
 </div></section>
 
@@ -761,13 +758,9 @@ function colorQ(c,o){
 }
 // Voicing search on a standard-tuned guitar. Frets run low E to high e; null = muted string.
 const OPENS=[40,45,50,55,59,64],X=null;
-// Jason's own shapes, offered first wherever they fit (only without a capo, since they are real-pitch shapes)
+// Known shape names, used only to read typed fret shapes such as 332010 as C/G (the My voicings feature was removed at Jason's request)
 const MYV=[{n:'C/G',r:0,q:'maj',bass:7,fr:[3,3,2,0,1,0],note:'Home chord, G pedal in the bass'},{n:'Fmaj7',r:5,q:'maj7',fr:[1,3,3,0,1,0],note:'No third; open G and E ring through'},{n:'Am',r:9,q:'min',fr:[X,0,2,2,1,0],note:'Open-string walk x02210 → x00010 → x02210'},{n:'Fm',r:5,q:'min',fr:[1,3,3,1,1,1],note:'The F→Fm turn: 133010 → 133111'}];
 const VCACHE={};
-// How often my saved shapes are used (v24): 0 never, 1 now and then (default), 2 often, 3 every time. The pick is fixed per song (S.mySalt), so a shape stays put while you work and changes on New song.
-const MYW=[0,.5,.8,1],MYC=[0,-2.2,-2.8,-3.2];
-const myLvl=o=>o.myw!=null?+o.myw:(o.mine===false?0:1);
-function myPick(o,m){const l=myLvl(o);if(!l)return false;if(l>=3)return true;const h=Math.abs(Math.sin((m.r*7.13+(m.bass??0)*1.9+m.fr.reduce((a,f,i)=>a+(f??9)*(i+1),0)*.37+1)*12.9898+(o.mySalt||0)*78.233)*43758.5453)%1;return h<MYW[l]}
 const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 function search(r,q,bass,style){
  const key=[r,q,bass,style].join('|');if(VCACHE[key])return VCACHE[key];
@@ -847,7 +840,6 @@ function candidates(c,tpc,style,o,rootOnly){
   }
  }
  if(!out.length)search(r,c.b,null,'barre').slice(0,10).forEach(x=>out.push({...x,q:c.b,bass:null}));
- if(o&&!o.capo&&myLvl(o)&&style!=='triad'&&style!=='high'&&style!=='barre')for(const m of MYV){if(m.r!==r||force(c)||c.b!==BASEB[FAM[m.q]]||(c.bass!=null&&md(tpc+c.bass)!==(m.bass??r)))continue;if(!myPick(o,m))continue;if(c.own&&c.q&&c.q!==m.q&&FAM[c.q]!==FAM[m.q])continue;out.push({fr:m.fr.slice(),style:'open',w:0,mine:m.n,q:c.own?c.q||m.q:m.q,bass:m.bass??null,cost:MYC[myLvl(o)]+(rootOnly&&m.bass!=null?.4:0)})}
  if(o&&o.openFirst)out.forEach(x=>{if(x.style==='barre')x.cost+=.5});
  return out.sort((a,b)=>a.cost-b.cost).slice(0,24);
 }
@@ -957,9 +949,9 @@ const tonicFor=(t,m)=>MINORISH.has(m)?({Db:'C#',Ab:'G#'}[t]||t):t;
 const SECS=[{id:'verse',n:'Verse'},{id:'chorus',n:'Chorus'},{id:'bridge',n:'Bridge'},{id:'verseB',n:'Verse B',of:'verse'},{id:'chorusB',n:'Chorus B',of:'chorus'}];
 const SONG=['verse','verseB','chorus','chorusB','bridge'];const partOf=id=>(SECS.find(x=>x.id===id)||{}).of||id;const lineB=id=>({verse:'verseB',chorus:'chorusB'})[id];
 const LENS=[3,4,6,8];
-const DEF={col:'tri',inner:false,bassMode:'root',shadow:true,punct:true,romanFirst:true,openFirst:true,myKey:'C',tonic:'C',mode:'ionian',mood:'nostalgic',genre:'folk',voi:'mixed',capo:'auto',rh:'two',colour:'little',tune:3,tech:{mi:true,sec:true,med:true,tri:true},blocked:Object.fromEntries(CLICHES.map(c=>[c.id,!!DEFBLOCK[c.id]])),secs:SECS.map(s=>({id:s.id,on:!s.of,len:4,seq:[],locks:[],own:'',mel:''})),hist:[],bpm:84,pat:'travis',loop:true,sheets:[],cur:null,myw:1,mySalt:.37,far:'fresh',seeds:[]};
+const DEF={col:'tri',inner:false,bassMode:'root',shadow:true,punct:true,romanFirst:true,openFirst:true,myKey:'C',tonic:'C',mode:'ionian',mood:'nostalgic',genre:'folk',voi:'mixed',capo:'auto',rh:'two',colour:'little',tune:3,tech:{mi:true,sec:true,med:true,tri:true},blocked:Object.fromEntries(CLICHES.map(c=>[c.id,!!DEFBLOCK[c.id]])),secs:SECS.map(s=>({id:s.id,on:!s.of,len:4,seq:[],locks:[],own:'',mel:''})),hist:[],bpm:84,pat:'travis',loop:true,sheets:[],cur:null,far:'fresh',seeds:[]};
 let S=JSON.parse(JSON.stringify(DEF));
-try{const v=JSON.parse(localStorage.getItem('fresh-changes-v2')||'null');if(v&&v.mode in MODES&&v.mood in MOODS&&v.genre in GENRES&&Array.isArray(v.secs)&&v.secs.length>=3){for(const d of DEF.secs)if(!v.secs.some(x=>x.id===d.id))v.secs.push(JSON.parse(JSON.stringify(d)));S={...S,...v,tech:{...S.tech,...v.tech},blocked:(v.tune||0)>=2?{...S.blocked,...v.blocked}:{...S.blocked},tune:3,colour:v.colour||'little'};if(v.myw==null)S.myw=v.mine===false?0:1;if((v.tune||0)<3)Object.assign(S,{col:'tri',inner:false,bassMode:'root',rh:'two',shadow:true,punct:true,romanFirst:true,openFirst:true,myKey:'C'})}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('fresh-changes-v2')||'null');if(v&&v.mode in MODES&&v.mood in MOODS&&v.genre in GENRES&&Array.isArray(v.secs)&&v.secs.length>=3){for(const d of DEF.secs)if(!v.secs.some(x=>x.id===d.id))v.secs.push(JSON.parse(JSON.stringify(d)));S={...S,...v,tech:{...S.tech,...v.tech},blocked:(v.tune||0)>=2?{...S.blocked,...v.blocked}:{...S.blocked},tune:3,colour:v.colour||'little'};if((v.tune||0)<3)Object.assign(S,{col:'tri',inner:false,bassMode:'root',rh:'two',shadow:true,punct:true,romanFirst:true,openFirst:true,myKey:'C'})}}catch(e){}
 const save=()=>{try{localStorage.setItem('fresh-changes-v2',JSON.stringify(S,(k,val)=>k==='v'?undefined:val))}catch(e){}};
 const T=()=>parseT(tonicFor(S.tonic,S.mode));
 const keyLabel=(t,m)=>sp(tonicFor(t,m))+' '+MODES[m].s;
@@ -1000,7 +992,7 @@ const sp2=v=>pitches(v).map(p=>p+CAPO);
 const shapeT=()=>parseT(tonicFor(TONICS[md(T().pc-CAPO)],S.mode));
 let msg='';
 function genSong(){
- S.mySalt=Math.random();msg='';if(S.ab){for(const id of['verseB','chorusB']){const b=sec(id),a=sec(partOf(id));if(a.on&&!b.on){b.on=true;b.len=a.len;b.locks=[]}}}
+ msg='';if(S.ab){for(const id of['verseB','chorusB']){const b=sec(id),a=sec(partOf(id));if(a.on&&!b.on){b.on=true;b.len=a.len;b.locks=[]}}}
  const order=['chorus','verse','bridge','chorusB','verseB'].filter(id=>sec(id).on&&(partOf(id)===id||sec(partOf(id)).on));
  order.forEach(id=>sec(id).seq=[]);
  const fails=order.filter(id=>!genOne(id));
@@ -1016,7 +1008,6 @@ function tagOf(c){
 }
 const ORD=n=>n+([11,12,13].includes(n)?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');
 function vlabel(v){
- if(v.mine)return'My voicing';
  if(v.style==='own')return'Your shape';
  if(v.style==='open')return'Open position';
  if(v.style==='ring')return`Open strings ringing, ${ORD(v.w)} fret`;
@@ -1345,12 +1336,12 @@ function saveSong(asNew){
  let sh=asNew?null:curSheet();
  if(!sh){sh={id:Date.now().toString(36),title:(asNew&&curSheet()?curSheet().title+' (copy)':pendTitle.trim()),made:new Date().toLocaleDateString(),lyr:asNew&&curSheet()?{...curSheet().lyr}:{},pov:'',tense:'',obj:''};S.sheets.unshift(sh);S.cur=sh.id;pendTitle=''}
  Object.assign(sh,{key:keyLabel(S.tonic,S.mode),t:S.tonic,m:S.mode,mood:S.mood,genre:S.genre,capo:CAPO,secs,saved:new Date().toLocaleString(),
-  set:{colour:S.colour,voi:S.voi,col:S.col,bassMode:S.bassMode,inner:S.inner,capo:S.capo,rh:S.rh,bpm:S.bpm,pat:S.pat,myw:S.myw,mySalt:S.mySalt,tech:{...S.tech},meta:S.secs.map(x=>({id:x.id,on:x.on,len:x.len,own:x.own,mel:x.mel}))}});
+  set:{colour:S.colour,voi:S.voi,col:S.col,bassMode:S.bassMode,inner:S.inner,capo:S.capo,rh:S.rh,bpm:S.bpm,pat:S.pat,tech:{...S.tech},meta:S.secs.map(x=>({id:x.id,on:x.on,len:x.len,own:x.own,mel:x.mel}))}});
  sh.sig=songSig();save();renderBar();renderList();return sh}
 function loadSong(id){
  const sh=(S.sheets||[]).find(x=>x.id===id);if(!sh)return;S.cur=id;
  Object.assign(S,{tonic:sh.t,mode:sh.m,mood:sh.mood,genre:sh.genre});
- const st=sh.set||{};['colour','voi','col','bassMode','inner','capo','rh','bpm','pat','myw','mySalt'].forEach(k=>{if(k in st)S[k]=st[k]});if(st.tech)S.tech={...S.tech,...st.tech};
+ const st=sh.set||{};['colour','voi','col','bassMode','inner','capo','rh','bpm','pat'].forEach(k=>{if(k in st)S[k]=st[k]});if(st.tech)S.tech={...S.tech,...st.tech};
  S.secs.forEach(s=>{const x=sh.secs.find(y=>y.id===s.id),m=(st.meta||[]).find(y=>y.id===s.id);s.on=!!x;if(m){if('own'in m)s.own=m.own;if('mel'in m)s.mel=m.mel}if(x){s.seq=JSON.parse(JSON.stringify(x.seq));s.len=s.seq.length;s.dur=x.dur.slice()}s.locks=[]});
  msg='';applyCol();syncCtl();render();sh.sig=songSig();save();renderBar();if(location.hash==='#lyrics')renderSheet()}
 function renderBar(){
@@ -1812,7 +1803,7 @@ $('#cfvout').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 const isPlain=()=>S.col==='tri'&&!S.inner;
 function syncEmb(){const b=$('#emb');if(!b)return;const on=!isPlain();b.setAttribute('aria-pressed',String(on));b.textContent=on?'Back to plain':'Embellish'}
 $('#emb').onclick=()=>{if(isPlain())Object.assign(S,{col:'auto',inner:true,bassMode:S.bassMode==='root'?'walk':S.bassMode});else Object.assign(S,{col:'tri',inner:false,bassMode:'root'});S.secs.forEach(s=>s.seq.forEach(c=>{c.vo=0}));applyCol();syncCtl();render();save()};
-// Quick start: verse + chorus in my key with my voicings, playing straight away
+// Quick start: verse + chorus in my key, playing straight away
 $('#quick').onclick=()=>{
  stop();if(curSheet()){S.cur=null;pendTitle=''}
  Object.assign(S,{tonic:S.myKey||'C',mode:'ionian',capo:0,ab:false,col:'tri',inner:false,bassMode:'root'});
@@ -1820,12 +1811,8 @@ $('#quick').onclick=()=>{
  genSong();syncCtl();start(null);document.getElementById('song').scrollIntoView({behavior:'smooth',block:'start'});
 };
 // How I write: habit toggles
-['#myw','#myw2'].forEach(id=>$(id).onchange=e=>{S.myw=+e.target.value;S.mySalt=Math.random();save();syncHab();render();try{if(SD.R){seedVoice(SD.R);renderResult()}}catch(_){}});
 document.querySelectorAll('[data-hab]').forEach(i=>i.onchange=e=>{const k=e.target.dataset.hab;S[k]=e.target.checked;if(k==='punct')S.secs.forEach(setDur);save();k==='shadow'?genSong():render()});
-function syncHab(){document.querySelectorAll('[data-hab]').forEach(i=>i.checked=!!S[i.dataset.hab]);['#myw','#myw2','#sdmyw'].forEach(id=>{const e=$(id);if(e)e.value=String(myLvl(S))})}
-// My voicings strip
-$('#myvlist').innerHTML=MYV.map((m,i)=>`<div class="myvc"><button type="button" data-myv="${i}" aria-label="Hear ${esc(m.n)}">${diagram({fr:m.fr},m.r,0)}</button><b>${esc(m.n)}</b>${esc(frStr(m.fr))}<br>${esc(m.note)}</div>`).join('');
-$('#myvlist').onclick=e=>{const b=e.target.closest('[data-myv]');if(!b)return;const m=MYV[+b.dataset.myv];try{ensureAC();const t0=AC.currentTime+.02;strum({fr:m.fr},t0,'D',1,1.6);if(m.n==='Am'){strum({fr:[X,0,0,0,1,0]},t0+1.2,'D',.9,1.2);strum({fr:m.fr},t0+2.4,'D',.9,1.6)}if(m.n==='Fm'){strum({fr:MYV[1].fr},t0,'D',1,1.2);strum({fr:m.fr},t0+1.2,'D',1,1.8)}}catch(err){}};
+function syncHab(){document.querySelectorAll('[data-hab]').forEach(i=>i.checked=!!S[i.dataset.hab])}
 $('#ssel').onchange=e=>{const v=e.target.value;if(!v)return;if(v.startsWith('tpl:'))loadTemplate(+v.slice(4));else loadSong(v)};
 
 $('#ssave').onclick=()=>saveSong(false);$('#ssaveas').onclick=()=>saveSong(true);
@@ -2168,7 +2155,7 @@ function renderResult(){
 }
 function starterToChords(){
  const R=SD.R;if(!R)return false;stop();if(curSheet())S.cur=null;pendTitle='Starter from '+R.seed.title;
- Object.assign(S,{tonic:R.t,mode:R.m,bpm:Math.max(50,Math.min(160,R.bpm)),pat:R.meter==='4/4'?(S.pat==='six8'?'travis':S.pat):'six8',capo:'auto',capoBack:'auto',ab:false,col:'tri',inner:false,bassMode:'root',mySalt:Math.random()});
+ Object.assign(S,{tonic:R.t,mode:R.m,bpm:Math.max(50,Math.min(160,R.bpm)),pat:R.meter==='4/4'?(S.pat==='six8'?'travis':S.pat):'six8',capo:'auto',capoBack:'auto',ab:false,col:'tri',inner:false,bassMode:'root'});
  const t=T(),got={};
  for(const s of R.secs){let id=ROLE2ID[s.role];if(!id)continue;if(got[id]){if(id==='verse'&&!got.verseB)id='verseB';else if(id==='chorus'&&!got.chorusB)id='chorusB';else continue}got[id]=s}
  if(!got.verse&&got.chorus&&!got.verseB){got.verse=got.chorus;delete got.chorus}
@@ -2195,7 +2182,6 @@ $('#sdgo').onclick=sdGo;
 $('#sdblend').onchange=()=>{if(SD.R)sdGo()};
 $('#sdres').onclick=e=>{const k=e.target.closest('[data-keep]');if(k){const i=+k.dataset.keep;SD.keep.has(i)?SD.keep.delete(i):SD.keep.add(i);renderResult();return}
  const id=e.target.id;if(id==='sdagain')sdGo();else if(id==='sdopen')sdOpen(false);else if(id==='sdplay')sdOpen(true);else if(id==='sdlyr'){if(!starterToChords())return;capture();const sh=curSheet();if(sh){sh.seed={title:SD.R.seed.title,moves:SD.R.done.map(x=>MOVEN[x])};save();renderSheet()}}};
-$('#sdmyw').onchange=e=>{S.myw=+e.target.value;S.mySalt=Math.random();save();try{syncHab()}catch(_){}if(SD.R){seedVoice(SD.R);renderResult()}render()};
 sdTab(SD.tab);syncFar();renderSeed();
 if(SD.seed&&SD.seed.from==='typed'){$('#sdtitle').value=SD.seed.title||''}
 // Lyrics: note where a starter came from, and the melody rule
