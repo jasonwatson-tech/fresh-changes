@@ -639,8 +639,10 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
   <label class="lp"><input type="checkbox" id="loop"> Loop</label>
   <button id="emb" class="ghost" type="button" aria-pressed="false" title="Same chords, with colour tones, a moving inner voice and a walking bass">Embellish</button>
   <button id="copy" class="ghost">Copy chart</button>
+  <button id="gpx" class="ghost" type="button" title="Download the song as a Guitar Pro file: sections, chord diagrams, tab of your playing pattern, tempo, key and capo">Guitar Pro file</button>
   <button id="cap" class="ghost">Write lyrics</button>
   <p id="sum" class="sum"></p>
+  <p id="gpxs" class="sum" role="status" hidden></p>
  </div>
  <div id="strip"></div>
  <textarea id="copyout" rows="4" readonly aria-label="Chord chart text"></textarea>
@@ -1341,7 +1343,7 @@ song.addEventListener('change',e=>{if(e.target.dataset.a!=='len')return;const s=
 song.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,cd=f.closest('.card'),t=T();
  if(f.classList.contains('edit')){
-  const s=sec(cd.closest('.sec').dataset.s),i=+cd.dataset.i,val=f.querySelector('input').value.trim(),c=val&&toChord(val,t,S.mode);
+  const s=sec(cd.closest('.sec').dataset.s),i=+cd.dataset.i,val=f.querySelector('input').value.trim();if(val&&f.dataset.was&&val===f.dataset.was){render();return}const c=val&&toChord(val,t,S.mode);
   if(!c){f.querySelector('p').textContent='Try a name like F#m7 or a shape like xx5705';return}
   snap(s,'edit',i);LASTSW=null;PICKV=null;s.seq[i]=c;s.locks[i]=c;const toks=s.own?s.own.split(/\s+/):[];while(toks.length<s.len)toks.push('_');toks[i]=val;s.own=toks.slice(0,s.len).join('  ');render();return;
  }
@@ -1373,7 +1375,7 @@ song.addEventListener('click',e=>{
  else if(a==='voice'){const c=s.seq[i];c.vo=((c.vo||0)+1)%(c.vn||1);render();save();const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=voice]`);if(nb)nb.focus();try{ensureAC();strum(c.v,AC.currentTime+.02,'D',1,2.4)}catch(err){}}
  else if(a==='swap'){const q=rerollChord(S,s.seq,i,s.locks,ctxFor(s.id));if(!q){PICKC={id:s.id,i};PICKV=null;render();const pk=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] .pick button`);if(pk)pk.focus();return}snap(s,'swap',i);LASTSW={id:s.id,i};s.seq=q;applyCol();render();save();const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=undo1]`);if(nb)nb.focus()}
  else if(a==='undo'||a==='undo1'){const u=undo(s);if(u&&u.i!=null){const c=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${u.i}"]`);if(c)flash(c,'Back to the previous chord')}}
- else if(a==='edit'){cd.querySelector('.acts').outerHTML=`<form class="edit"><input type="text" placeholder="Am7 or xx5705" aria-label="Chord name or fret shape" autocomplete="off" spellcheck="false"><p></p><div><button class="ok" type="submit">Set</button><button class="no" type="button" data-a="cancel">Cancel</button></div></form>`;cd.querySelector('.edit input').focus()}
+ else if(a==='edit'){const ec=sec(cd.closest('.sec').dataset.s).seq[+cd.dataset.i],ev=ec&&ec.v&&ec.v.fr?frStr(ec.v.fr):'';cd.querySelector('.acts').outerHTML=`<form class="edit" data-was="${esc(ev)}"><input type="text" value="${esc(ev)}" placeholder="Am7 or xx5705" aria-label="Chord name or fret shape" autocomplete="off" spellcheck="false"><p></p><div><button class="ok" type="submit">Set</button><button class="no" type="button" data-a="cancel">Cancel</button></div></form>`;{const ei=cd.querySelector('.edit input');ei.focus();ei.select()}}
  else if(a==='cancel'){PICKC=null;PICKV=null;render()}
  else if(a==='pick'){const b0=buildPool(S.mode).dia[+b.dataset.d];if(!b0)return;snap(s,'pick',i);LASTSW={id:s.id,i};const c=cl(b0);s.seq[i]=c;s.locks[i]=c;PICKC=null;PICKV={id:s.id,i};applyCol();render();save();try{ensureAC();strum(s.seq[i].v,AC.currentTime+.02,'D',1,2.4)}catch(err){}const vp=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] .vpk button`);if(vp)vp.focus()}
  else if(a==='vpick'){const c=s.seq[i];c.vo=+b.dataset.k;render();save();try{ensureAC();strum(c.v,AC.currentTime+.02,'D',1,2.4)}catch(err){}const nb=document.querySelector(`.sec[data-s="${s.id}"] .card[data-i="${i}"] [data-a=vpick][data-k="${c.vo}"]`);if(nb)nb.focus()}
@@ -1397,6 +1399,103 @@ $('#hist').onclick=e=>{
 $('#copy').onclick=async()=>{
  const t=T(),txt=`${keyLabel(S.tonic,S.mode)}${CAPO?`, capo ${CAPO} (shapes in brackets are relative to the capo)`:''}\n`+S.secs.filter(s=>s.on&&s.seq.length).map(s=>`${secName(s.id)}: ${s.seq.map((c,i)=>`${chordName(c,t,S.mode)} (${frStr(c.v.fr)}, ${durTxt(durOf(s,i))})`).join('  ')}`).join('\n');
  const b=$('#copy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied';setTimeout(()=>b.textContent='Copy chart',1400)}catch(err){const o=$('#copyout');o.style.display='block';o.value=txt;o.select()}
+};
+
+/* ===== Song export plumbing (v27). Shared by every file export (Guitar Pro now; MIDI can reuse it).
+   FX.events(only) -> the song exactly as Play song plays it:
+     {bpm, capo, meter:[n,d], len (beats), secs:[{id,name,t}], chords:[{t,d,name,v,c}], hits:[{t,v,ss,dir,vel}]}
+   Times are in beats (a quarter note in 4/4, a dotted quarter in 6/8). A hit plays strings ss
+   (0 = low E) of voicing v (v.fr frets, relative to the capo); dir is 'D'/'U' for strums.
+   Sounding MIDI pitch of a hit note: OPENS[s]+v.fr[s]+capo.
+   FX.save(filename, data) offers a file: Claude's downloads capability where the page runs inside Claude
+   (types it refuses, like .gp or .mid, go inside a .zip), otherwise a normal browser download. */
+function patHits(c,beats){
+ const H=[],pick=(v,role)=>{const p=v.fr.map((f,j)=>f===X?-1:j).filter(j=>j>=0),n=p.length;if(!n)return null;const idx={B0:0,B1:n>=5?2:1,T:n-1,M:Math.max(n-2,1),I:Math.max(n-3,1)}[role];return p[Math.min(idx,n-1)]};
+ for(let b0=0;b0<beats;b0+=4){
+  const len=Math.min(4,beats-b0),last=b0+4>=beats;
+  const vAt=b=>(c.em&&last&&len>=2&&b>=len/2&&b<len-.5)?c.em:c.v;
+  if(S.pat==='six8'){for(let b=0;b<len;b++)for(let k=0;k<3;k++){const v=vAt(b),role=k===0?(b%2?'B1':'B0'):k===1?'M':(b%2?'I':'T');H.push({t:b0+b+k/3,v,ss:[pick(v,role)],vel:k?.38:.6})}}
+  else if(S.pat==='travis'||S.pat==='pick'){
+   const ev=S.pat==='travis'?[[0,'B0',.6],[0,'T',.42],[.5,'I',.36],[1,'B1',.52],[1.5,'M',.4],[2,'B0',.58],[2.5,'I',.36],[3,'B1',.52],[3.5,'M',.4]]:[0,1,2,3,4,5,6,7].map(k=>[k/2,['B0','I','M','T','M','I','M','T'][k],k?.45:.62]);
+   for(const[b,role,vel]of ev){if(b>=len)continue;const v=vAt(b);H.push({t:b0+b,v,ss:[pick(v,role)],vel})}
+  }else{
+   (PAT[S.pat]||PAT.strum).filter(e=>e[0]<len).forEach(([b,d,vel])=>{const v=vAt(b);let idx=v.fr.map((f,i)=>f===X?-1:i).filter(i=>i>=0);if(d==='U')idx=idx.slice(-4);H.push({t:b0+b,v,ss:idx,dir:d,vel})});
+  }
+ }
+ H.forEach(h=>h.ss=h.ss.filter(s=>s!=null));return H;
+}
+const FX={
+ events(only){
+  const t0=T(),E={bpm:S.bpm,capo:CAPO||0,meter:S.pat==='six8'?[6,8]:[4,4],secs:[],chords:[],hits:[],len:0};let t=0,prev=null;
+  for(const[id,i]of playList(only)){const s=sec(id),c=s.seq[i],d=durOf(s,i);
+   if(id!==prev){E.secs.push({id,name:secName(id),t});prev=id}
+   if(c&&c.v){E.chords.push({t,d,c,v:c.v,name:chordName(c,t0,S.mode)});patHits(c,d).forEach(h=>{h.t+=t;E.hits.push(h)})}
+   t+=d}
+  E.len=t;return E;
+ },
+ crc(u){let c,T=FX._crcT;if(!T){T=FX._crcT=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0},
+ zip(files){/* stored (uncompressed) zip of [[name,Uint8Array|string]] */
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const[name,raw]of files){const nm=enc.encode(name),d=typeof raw==='string'?enc.encode(raw):raw,crc=FX.crc(d);
+   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+   parts.push(new Uint8Array(h.buffer),nm,d);
+   const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+   cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+  const cl=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const b of all){out.set(b,p);p+=b.length}return out;
+ },
+ OKEXT:new Set('txt json md csv html svg pdf zip mp3 png jpg'.split(' ')),
+ async save(name,data){
+  let dl=null;try{dl=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null}catch(_){dl=null}
+  if(dl){const ext=(name.split('.').pop()||'').toLowerCase();let fn=name,d=data;if(!FX.OKEXT.has(ext)){fn=name.replace(/\.[^.]+$/,'')+'.zip';d=FX.zip([[name,data]])}
+   try{await dl.save({filename:fn,data:d});return{saved:fn,zipped:fn!==name}}catch(e){const k=e&&e.code;if(k==='declined'||k==='rate_limited')return{declined:true};if(k==='host_unavailable')return{error:'This app can’t save files. Open the page in a browser on a computer to save it.'}}}
+  try{const bl=new Blob([data],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{saved:name,zipped:false}}
+  catch(_){return{error:'Your browser blocked the download.'}}
+ },
+ fileBase(){const sh=typeof curSheet==='function'&&curSheet(),t=(sh&&sh.title)||($('#stitle')&&$('#stitle').value)||'fresh-changes-song';return t.normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase().slice(0,60)||'fresh-changes-song'},
+ title(){const sh=typeof curSheet==='function'&&curSheet();return(sh&&sh.title)||($('#stitle')&&$('#stitle').value)||'Fresh Changes song'}
+};
+
+/* Guitar Pro (.gp, Guitar Pro 7/8) via alphaTex -> alphaTab's GP7 exporter (data/alphatab.min.js, loaded on first use) */
+const asc=s=>String(s).replace(/♯/g,'#').replace(/♭/g,'b').replace(/[\\"]/g,'');
+function gpKey(){const m=S.mode,sh={ionian:[0,0],dorian:[1,2],phrygian:[2,4],lydian:[3,5],mixolydian:[4,7],aeolian:[5,9],harmonic:[5,9]}[m]||[0,0],t=T(),nm=spell(t.L-sh[0],md(t.pc-sh[1])).replace('♯','#').replace('♭','b');
+ const ok=['C','G','D','A','E','B','F#','C#','F','Bb','Eb','Ab','Db','Gb','Cb'];if(ok.includes(nm))return nm;
+ return['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][md(t.pc-sh[1])]}
+function gpTex(E){
+ const six=E.meter[0]===6,TPB=six?3:2,BAR=six?6:8,tk=b=>Math.round(b*TPB),total=Math.max(1,tk(E.len)),nb=Math.ceil(total/BAR);
+ const nameOf=new Map(),used=new Set(),defs=[];
+ E.chords.forEach(ch=>{const k=ch.v.fr.join();if(nameOf.has(k))return;let n=asc(ch.name)||'?';if(used.has(n))n+=` (${frStr(ch.v.fr)})`;used.add(n);nameOf.set(k,n);defs.push(`\\chord ("${n}" ${ch.v.fr.slice().reverse().map(f=>f===X?'x':f).join(' ')})`)});
+ const on=new Map(),get=k=>{let o=on.get(k);if(!o)on.set(k,o={n:new Map(),dir:null,ch:null,ring:false});return o};
+ E.hits.forEach(h=>{const o=get(tk(h.t));h.ss.forEach(s=>o.n.set(s,h.v.fr[s]));if(h.dir)o.dir=h.dir;else o.ring=true});
+ E.chords.forEach(ch=>{get(tk(ch.t)).ch=nameOf.get(ch.v.fr.join())});
+ const ks=[...on.keys()].filter(k=>k<total).sort((a,b)=>a-b),bars=Array.from({length:nb},()=>[]);
+ const DV=[[8,'1',0],[6,'2',1],[4,'2',0],[3,'4',1],[2,'4',0],[1,'8',0]],pieces=n=>{const r=[];for(const d of DV)while(n>=d[0]){r.push(d);n-=d[0]}return r};
+ const put=(tick,len,o)=>{let first=true;while(len>0){const bi=Math.floor(tick/BAR),room=BAR-tick%BAR,l=Math.min(len,room);for(const d of pieces(l)){bars[bi].push({d,o,tie:!first});first=false}tick+=l;len-=l}};
+ if(ks.length&&ks[0]>0)put(0,ks[0],null);
+ ks.forEach((k,j)=>put(k,(j+1<ks.length?ks[j+1]:total)-k,on.get(k)));
+ const used2=bars.reduce((a,b)=>a+b.reduce((x,y)=>x+y.d[0],0),0);if(nb*BAR>used2)put(used2,nb*BAR-used2,null);
+ const beat=({d,o,tie})=>{const pr=[];if(d[2])pr.push('d');let nt;
+  if(!o||!o.n.size)nt='r';else{const L=[...o.n].sort((a,b)=>b[0]-a[0]).map(([s,f])=>tie?`-.${6-s}`:`${f}.${6-s}${o.ring&&!o.dir?'{lr}':''}`);nt=L.length>1?`(${L.join(' ')})`:L[0];
+   if(!tie){if(o.ch)pr.push(`ch "${o.ch}"`);if(o.dir)pr.push(o.dir==='U'?'bu su':'bd sd')}}
+  return nt+'.'+d[1]+(pr.length?`{${pr.join(' ')}}`:'')};
+ const secAt=new Map();E.secs.forEach(s=>{const b=Math.min(nb-1,Math.floor(tk(s.t)/BAR));secAt.set(b,secAt.has(b)?secAt.get(b)+' / '+s.name:s.name)});
+ const pat={travis:'Fingerpick',soft:'Soft strum',strum:'Strum',pick:'Arpeggio',whole:'Ring',six8:'6/8 lilt'}[S.pat]||'';
+ const head=[`\\title "${asc(FX.title())}"`,`\\subtitle "${asc(keyLabel(S.tonic,S.mode))}${E.capo?' · capo '+E.capo:''} · ${pat}"`,`\\artist "Fresh Changes"`,`\\tempo ${E.bpm}`,
+  `\\track "Guitar"`,`\\staff {tabs score}`,`\\instrument 25`,`\\tuning (E4 B3 G3 D3 A2 E2)`,...(E.capo?[`\\capo ${E.capo}`]:[]),...defs,`\\ts (${E.meter[0]} ${E.meter[1]})`,`\\ks ${gpKey()}`];
+ return head.join('\n')+'\n'+bars.map((b,i)=>(secAt.has(i)?`\\section "${asc(secAt.get(i))}"\n`:'')+b.map(beat).join(' ')).join(' |\n');
+}
+FX.gpTex=gpTex;FX.frStr=frStr;window.FX=FX;/* reachable for other exports and for tests */
+function loadAT(){if(window.alphaTab)return Promise.resolve(window.alphaTab);return FX._at||(FX._at=new Promise((ok,no)=>{const s=document.createElement('script');s.src='data/alphatab.min.js';s.onload=()=>window.alphaTab?ok(window.alphaTab):no(new Error('alphaTab did not load'));s.onerror=()=>{FX._at=null;no(new Error('alphaTab did not load'))};document.head.appendChild(s)}))}
+async function gpBytes(at,E){const st=new at.Settings(),imp=new at.importer.AlphaTexImporter();imp.initFromString(gpTex(E),st);const sc=imp.readScore();return new at.exporter.Gp7Exporter().export(sc,st)}
+$('#gpx').onclick=async()=>{
+ const b=$('#gpx'),o=$('#gpxs'),say=t=>{o.hidden=!t;o.textContent=t};
+ const E=FX.events(null);if(!E.chords.length){say('Write some chords first, then export.');return}
+ b.disabled=true;say('Building the Guitar Pro file…');
+ try{const at=await loadAT(),bytes=await gpBytes(at,E),name=FX.fileBase()+'.gp',r=await FX.save(name,bytes);
+  if(r.declined)say('');else if(r.error)say(r.error);
+  else say(r.zipped?`Saved ${r.saved}. Unzip it and open ${name} in Guitar Pro 7 or 8. (Inside Claude a .gp has to travel in a zip; the public site saves the .gp itself.)`:`Saved ${name}. Open it in Guitar Pro 7 or 8.`)}
+ catch(e){say('Could not build the Guitar Pro file: '+(e&&e.message||e))}
+ finally{b.disabled=false}
 };
 
 /* Playback: Karplus-Strong plucked strings, strummed through the fingerings shown on the cards */
