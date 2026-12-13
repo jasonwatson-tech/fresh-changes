@@ -311,6 +311,7 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
 .sdbtns{display:flex;gap:8px;flex-wrap:wrap}.sdbtns button{min-height:44px;border-radius:99px}
 .start .err{color:var(--red)}
 .start .note{color:var(--mute)}
+.sdlibact{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.sdug{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;align-self:flex-start}.sdio{margin-top:12px}.sdimp{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;cursor:pointer}
 .sdl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .sdl li{display:flex;align-items:center}
 .sdpick{min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:15px;cursor:pointer;text-align:left}
@@ -398,6 +399,8 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
    <div id="sdp-type" class="sdp">
     <label class="f">Look it up in the artist library to fill in key and tempo<input type="search" id="sdlib" list="sdliblist" placeholder="Like Holocene by Bon Iver" autocomplete="off"><datalist id="sdliblist"></datalist></label>
     <p id="sdlibout" class="note" role="status"></p>
+    <p id="sdchartn" class="note"></p>
+    <div id="sdlibact" class="sdlibact" hidden><a id="sdug" class="ghost2 sdug" target="_blank" rel="noopener">Find the chords on Ultimate Guitar ↗</a><span class="note" id="sdugn">Opens their search in a new tab. Copy the chart, paste it in Chords below and press Save: only the chord skeleton is kept, never the words.</span></div>
     <div class="sdrowf"><label class="f grow">Song<input type="text" id="sdtitle" placeholder="For your reference" autocomplete="off"></label><label class="f grow">Artist<input type="text" id="sdby" autocomplete="off"></label></div>
     <label class="f">Chords<textarea id="sdtext" rows="8" spellcheck="false" placeholder="[Verse]&#10;C  G  Am  F&#10;[Chorus]&#10;Am*2  F  C  G&#10;&#10;or with bar lines:  | C | G | Am F | C |"></textarea></label>
     <p class="note">Paste a whole chord sheet from Ultimate Guitar or similar, chords over lyrics and all: it skips the header, capo and lyric lines, finds the repeating pattern in each stanza, and works out the key from the chords. Or type it yourself: one chord per bar, or bar lines; Am*2 means two bars and % repeats a bar. Chord names (Cadd9, D/F#), shapes (332010) and numerals (I vi IV bVII) all work.</p>
@@ -405,7 +408,7 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
     <div class="sdbtns"><button type="button" class="go2" id="sduse">Use these chords</button><button type="button" class="ghost2" id="sdsave">Save to Your songs</button></div>
     <p class="err" id="sderr" role="status"></p>
    </div>
-   <div id="sdp-mine" class="sdp" hidden><div id="sdmine"></div></div>
+   <div id="sdp-mine" class="sdp" hidden><div id="sdmine"></div><div class="sdbtns sdio"><button type="button" class="ghost2" id="sdexp">Export your chord library</button><label class="ghost2 sdimp">Import a chord library<input type="file" id="sdimp" accept=".json,application/json" hidden></label></div><p class="note" id="sdion" role="status">Your chord library is the songs you typed or pasted in, kept as skeletons only (numerals, bar lengths, key, tempo, meter, sections). Export it to move it to another browser or the public site.</p></div>
    <div id="sdp-common" class="sdp" hidden><div id="sdcommon"></div></div>
    <div id="sdseed" class="sdseed"></div>
   </div>
@@ -2171,12 +2174,26 @@ $('#sdkey').innerHTML='<option value="auto">Find it</option>'+TONICS.map(t=>`<op
 $('#sdmode').innerHTML='<option value="auto">Find it</option>'+Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('#sdtabs').onclick=e=>{const b=e.target.closest('[data-sdt]');if(b){sdTab(b.dataset.sdt);save()}};
 $('#sduse').onclick=()=>{const sd=typedSeed();if(sd){setSeed(sd);$('#sdfar').scrollIntoView({behavior:'smooth',block:'nearest'})}};
-$('#sdsave').onclick=()=>{const sd=typedSeed();if(!sd)return;S.seeds=S.seeds||[];const id=Date.now().toString(36);S.seeds.unshift({...sd,id});setSeed(sd);$('#sderr').textContent=`Saved “${sd.title}” under Your songs. Only its chord skeleton is stored.`};
+$('#sdsave').onclick=()=>{const sd=typedSeed();if(!sd)return;S.seeds=(S.seeds||[]).filter(x=>!sameSong(x,sd.title,sd.by));const id=Date.now().toString(36);S.seeds.unshift({...sd,id});setSeed(sd);$('#sderr').textContent=`Saved “${sd.title}” under Your songs. Only its chord skeleton is stored.`};
 $('#sdp-mine').onclick=$('#sdp-common').onclick=e=>{const d=e.target.closest('[data-sdel]');if(d){S.seeds=(S.seeds||[]).filter(x=>x.id!==d.dataset.sdel);save();renderSeedLists();renderBlend();return}const b=e.target.closest('[data-seed]');if(!b)return;const x=seedList().find(y=>y.id===b.dataset.seed);const sd=x&&x.get();if(sd)setSeed(sd)};
-$('#sdlib').oninput=e=>{const x=STYLES&&findStyle(e.target.value);if(!x||x.k!=='S')return;$('#sdtitle').value=x.ti;$('#sdby').value=x.ar;if(x.key){$('#sdkey').value=x.key;$('#sdmode').value=x.m in MODES?x.m:'auto'}else{$('#sdkey').value='auto';$('#sdmode').value='auto'}$('#sdbpm').value=x.bpm;$('#sdmeter').value=x.pat==='six8'?'6/8':'4/4';
- $('#sdlibout').textContent=x.chk?`Key and tempo for ${x.ti} filled in, checked against ${({HT:'Hooktheory',SP:'Spotify data','HT+SP':'Hooktheory and Spotify data'})[x.chk]||'a source'}. Now type its chords as you play them.`:`Tempo for ${x.ti} filled in from its album (an estimate). Key is left on Find it. Now type its chords as you play them.`};
-fetch('data/styles.txt').then(r=>r.ok?r.text():'').then(t=>{const L=t.split('\n').map(l=>l.split('|')).filter(x=>x[0]==='S');$('#sdliblist').innerHTML=L.map(x=>`<option value="${esc(x[1]+' by '+x[2])}"></option>`).join('')}).catch(()=>{});
+// v25: chord library. Charts are skeletons only: your typed/pasted songs (S.seeds) first, then preloaded data/charts.json if present.
+let CHARTS=[];fetch('data/charts.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.charts))CHARTS=j.charts.map(cleanChart).filter(Boolean);markCharts()}).catch(()=>{});
+function markCharts(){document.querySelectorAll('#sdliblist option').forEach(o=>{const m=o.value.match(/^(.*) by (.*)$/);if(m&&chartFor(m[1],m[2]))o.label='Chords ready'});const n=$('#sdchartn');if(n&&CHARTS.length)n.textContent=`${CHARTS.length} library songs come with their chords ready to use (marked “Chords ready” as you type). They are from the Chordonomicon dataset (Kantarelis et al., 2024, CC BY-NC 4.0), kept as skeletons only, with one bar per chord assumed. Check them against your ear.`}
+function cleanChart(x){if(!x||!Array.isArray(x.secs)||!x.secs.length)return null;const secs=x.secs.filter(c=>c&&Array.isArray(c.ch)&&Array.isArray(c.dur)&&c.ch.length===c.dur.length&&c.ch.length).map(c=>({...c,name:String(c.name||'Section'),ch:c.ch.map(k=>({...k})),dur:c.dur.map(d=>Math.max(1,+d||4))}));if(!secs.length)return null;
+ return{title:String(x.title||'Untitled').slice(0,120),by:String(x.by||'').slice(0,120),from:'typed',t:String(x.t||'C'),m:String(x.m||'ionian'),bpm:Math.max(40,Math.min(200,+x.bpm||80)),meter:['4/4','6/8','3/4'].includes(x.meter)?x.meter:'4/4',secs,src:x.src?String(x.src).slice(0,200):undefined,id:x.id?String(x.id):undefined}}
+const sameSong=(a,ti,ar)=>normq(a.title||'')===normq(ti||'')&&normq(a.by||'')===normq(ar||'');
+function chartFor(ti,ar){return(S.seeds||[]).find(x=>sameSong(x,ti,ar))||CHARTS.find(x=>sameSong(x,ti,ar))||null}
+$('#sdlib').oninput=e=>{const x=STYLES&&findStyle(e.target.value);if(!x||x.k!=='S')return;$('#sdlibact').hidden=false;$('#sdug').href='https://www.ultimate-guitar.com/search.php?search_type=title&value='+encodeURIComponent(x.ar+' '+x.ti);$('#sdtitle').value=x.ti;$('#sdby').value=x.ar;if(x.key){$('#sdkey').value=x.key;$('#sdmode').value=x.m in MODES?x.m:'auto'}else{$('#sdkey').value='auto';$('#sdmode').value='auto'}$('#sdbpm').value=x.bpm;$('#sdmeter').value=x.pat==='six8'?'6/8':'4/4';
+ $('#sdlibout').textContent=x.chk?`Key and tempo for ${x.ti} filled in, checked against ${({HT:'Hooktheory',SP:'Spotify data','HT+SP':'Hooktheory and Spotify data'})[x.chk]||'a source'}. Now type its chords as you play them.`:`Tempo for ${x.ti} filled in from its album (an estimate). Key is left on Find it. Now type its chords as you play them.`;const hit=chartFor(x.ti,x.ar);if(hit){setSeed(JSON.parse(JSON.stringify(hit)));$('#sdlibout').textContent=`${x.ti} is in your chord library${hit.src?' ('+hit.src+')':''}, so its skeleton is loaded as the seed. Pick how far to go and make a starter.`}};
+fetch('data/styles.txt').then(r=>r.ok?r.text():'').then(t=>{const L=t.split('\n').map(l=>l.split('|')).filter(x=>x[0]==='S');$('#sdliblist').innerHTML=L.map(x=>`<option value="${esc(x[1]+' by '+x[2])}"></option>`).join('');markCharts()}).catch(()=>{});
 document.querySelectorAll('#sdfar [data-far]').forEach(b=>b.onclick=()=>{S.far=b.dataset.far;save();syncFar();if(SD.R)sdGo()});
+$('#sdexp').onclick=()=>{const L=(S.seeds||[]).map(cleanChart).filter(Boolean);if(!L.length){$('#sdion').textContent='Nothing to export yet: paste a chart in Type chords and press Save to Your songs.';return}
+ const txt=JSON.stringify({app:'fresh-changes',v:1,charts:L},null,1),n=`${L.length} chart${L.length>1?'s':''}`;
+ try{const bl=new Blob([txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='fresh-changes-charts.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(_){}
+ const ok=()=>{$('#sdion').textContent=`Exported ${n}: downloaded as fresh-changes-charts.json and copied to the clipboard. If no file appeared (downloads are blocked inside Claude), paste the copy into a new file named fresh-changes-charts.json.`},no=()=>{$('#sdion').textContent=`Exported ${n} as fresh-changes-charts.json.`};
+ try{navigator.clipboard.writeText(txt).then(ok,no)}catch(_){no()}};
+$('#sdimp').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),L=(Array.isArray(j)?j:j.charts||[]).map(cleanChart).filter(Boolean);let n=0;S.seeds=S.seeds||[];
+ L.forEach((x,i)=>{S.seeds=S.seeds.filter(y=>!sameSong(y,x.title,x.by));S.seeds.unshift({...x,id:Date.now().toString(36)+i});n++});save();renderSeedLists();renderBlend();$('#sdion').textContent=n?`Imported ${n} chart${n>1?'s':''}. Songs already in your library were replaced.`:'No charts found in that file.'}).catch(()=>{$('#sdion').textContent='That file is not a Fresh Changes chord library.'});e.target.value=''};
 function syncFar(){const f=S.far||'fresh';document.querySelectorAll('#sdfar [data-far]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.far===f)));$('#sdfard').textContent=FARS[f].d}
 $('#sdgo').onclick=sdGo;
 $('#sdblend').onchange=()=>{if(SD.R)sdGo()};
