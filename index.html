@@ -402,7 +402,7 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
     <p id="sdlibout" class="note" role="status"></p>
     <div class="sdrowf"><label class="f grow">Song<input type="text" id="sdtitle" placeholder="For your reference" autocomplete="off"></label><label class="f grow">Artist<input type="text" id="sdby" autocomplete="off"></label></div>
     <label class="f">Chords<textarea id="sdtext" rows="8" spellcheck="false" placeholder="[Verse]&#10;C  G  Am  F&#10;[Chorus]&#10;Am*2  F  C  G&#10;&#10;or with bar lines:  | C | G | Am F | C |"></textarea></label>
-    <p class="note">One chord per bar, or use bar lines. Am*2 means two bars and % repeats a bar. Chord names (Cadd9, D/F#), shapes (332010) and numerals (I vi IV bVII) all work. Lyric lines, intros and outros are skipped.</p>
+    <p class="note">Paste a whole chord sheet from Ultimate Guitar or similar, chords over lyrics and all: it skips the header, capo and lyric lines, finds the repeating pattern in each stanza, and works out the key from the chords. Or type it yourself: one chord per bar, or bar lines; Am*2 means two bars and % repeats a bar. Chord names (Cadd9, D/F#), shapes (332010) and numerals (I vi IV bVII) all work.</p>
     <div class="sdrowf"><label class="f">Key<select id="sdkey"></select></label><label class="f">Mode<select id="sdmode"></select></label><label class="f sdn">Tempo<input type="number" id="sdbpm" min="40" max="200" value="80"></label><label class="f">Meter<select id="sdmeter"><option>4/4</option><option>6/8</option><option>3/4</option></select></label></div>
     <div class="sdbtns"><button type="button" class="go2" id="sduse">Use these chords</button><button type="button" class="ghost2" id="sdsave">Save to Your songs</button></div>
     <p class="err" id="sderr" role="status"></p>
@@ -1950,36 +1950,58 @@ function halve(ch,dur){ // a section that plays the same loop twice is stored on
  for(;;){const n=ch.length;if(n<4||n%2)break;const h=n/2;let same2=true;for(let i=0;i<h;i++)if(skKey(ch[i])!==skKey(ch[i+h])||ch[i].bass!==ch[i+h].bass||dur[i]!==dur[i+h])same2=false;if(!same2)break;ch=ch.slice(0,h);dur=dur.slice(0,h)}
  return[ch,dur];
 }
+// Reads typed charts and pasted chord sheets (Ultimate Guitar style: chords over lyrics, stanzas split by blank lines, no labels)
+function loopOf(ch,dur){const n=ch.length;for(let p=2;p<=n/2;p++){let m=0;for(let i=0;i<n;i++)if(skKey(ch[i])===skKey(ch[i%p])&&ch[i].bass===ch[i%p].bass)m++;if(m===n||n>=8&&m/n>=.85)return[ch.slice(0,p),dur.slice(0,p)]}return[ch,dur]}
+function seedKey(blocks,modes){
+ const all=blocks.flatMap(b=>b.items.map(x=>x.id));let best=null;
+ for(const t of TONICS)for(const m of modes){const T0=parseT(t),P=buildPool(m),tq=P.tonic.b;let s=m==='ionian'?.1*all.length:m==='aeolian'?.06*all.length:0;
+  const isT=x=>x&&md(x.root-T0.pc)===0&&BASEB[FAM[x.q]]===tq;
+  for(const x of all){const d=degOf(md(x.root-T0.pc),m),c={deg:d[0],alt:d[1],b:BASEB[FAM[x.q]]};if(P.dia.some(y=>same(y,c)))s+=3;else if(P.bor.some(y=>same(y,c)))s+=1;if(isT(x))s+=.5}
+  for(const b of blocks){if(isT(b.items[0]&&b.items[0].id))s+=4;if(isT(b.items[b.items.length-1]&&b.items[b.items.length-1].id))s+=1}
+  if(!best||s>best.s)best={s,t,m}}
+ return best}
 function seedParse(text,key,mode){
- const tp=parseT(key==='auto'?'C':key).pc,secs=[],REP=/^(%|\/)$/;let cur=null,skipped=0,roman=false,keyNote='';
- for(const raw of text.split('\n')){
-  if(AN_SEC.test(raw)){const nm=raw.replace(/[\[\]():]/g,'').trim().replace(/\s+/g,' ');cur={name:nm.charAt(0).toUpperCase()+nm.slice(1),role:SROLE(nm),items:[]};secs.push(cur);continue}
-  if(/^\s*(tuning|key|capo|tempo|bpm|strumming|chords used|author|difficulty|artist|song|title)\b/i.test(raw))continue;
-  const ln=raw.replace(/,/g,' ').replace(/(^|\s)[-–—]+(?=\s|$)/g,' ').trim();if(!ln)continue;
+ const tp=parseT(key==='auto'?'C':key).pc,blocks=[],IGN=/^(\/|-|–|—|\(?x\d+\)?|n\.?c\.?|\(?repeat\)?)$/i;let cur=null,roman=false,keyNote='',lyr=0,chl=0,labelled=false;
+ const newBlock=(name,role)=>{cur={name,role,items:[],lyric:false,bars:false};blocks.push(cur);return cur};
+ for(const raw of text.replace(/\r/g,'').split('\n')){
+  if(AN_SEC.test(raw)&&(/[\[\]():]/.test(raw)||raw.trim().split(/\s+/).length<=3)){const nm=raw.replace(/[\[\]():]/g,'').trim().replace(/\s+/g,' ');newBlock(nm.charAt(0).toUpperCase()+nm.slice(1),SROLE(nm));labelled=true;continue}
+  if(/^\s*(tuning|key|capo|tempo|bpm|strumming|chords used|author|difficulty|artist|song|title|tab by|transcribed)\b/i.test(raw)||/^\s*`{3}/.test(raw)||/https?:\/\//.test(raw)||/^\s*[eBGDAE]\|/.test(raw))continue;
+  const ln=raw.replace(/,/g,' ').trim();
+  if(!ln){if(cur&&cur.items.length&&!labelled)cur=null;continue}
   const bars=ln.includes('|')?ln.split('|').map(s=>s.trim()).filter(Boolean):null;
-  const groups=bars?bars.map(b=>b.split(/\s+/)):ln.split(/\s+/).map(x=>[x]);
+  const groups=bars?bars.map(b=>b.split(/\s+/).filter(t=>!IGN.test(t))):ln.split(/\s+/).filter(t=>!IGN.test(t)).map(x=>[x]);
   const n=groups.flat().length,parsed=[];let good=0,lr=false;
-  for(const g of groups){const per=bars?4/g.length:4;for(const tk of g){
-   if(REP.test(tk)){parsed.push({rep:true,d:per});good++;continue}
-   if(romBase(tk.replace(/[*×x]\d$/,''))&&!parseName(tk.replace(/[*×x]\d$/,'')))lr=true;
+  for(const g of groups){const per=bars?4/Math.max(1,g.length):4;for(const tk of g){
+   if(tk==='%'){parsed.push({rep:true,d:per});good++;continue}
+   const tk0=tk.replace(/[*×x]\d$/,'');if(romBase(tk0)&&!parseName(tk0))lr=true;
    let id=seedTok(tk,tp),mul=1;
    if(!id){const m=/^(.+?)[*×x](\d)$/.exec(tk);if(m){id=seedTok(m[1],tp);mul=+m[2]}}
    if(id){good++;parsed.push({id,d:per*mul})}}}
-  if(!n||good/n<.6)continue;if(lr)roman=true;
-  if(!cur){cur={name:'Verse',role:'verse',items:[]};secs.push(cur)}
+  if(!n||good/n<.6){if(/[a-z]{2,}/i.test(ln)){lyr++;if(cur)cur.lyric=true}continue}
+  chl++;if(lr)roman=true;
+  if(!cur)newBlock('Verse','verse');if(bars)cur.bars=true;
   for(const p of parsed){if(p.rep){const l=cur.items[cur.items.length-1];if(l)l.d+=p.d;continue}cur.items.push(p)}
  }
- const all=secs.flatMap(s=>s.items.map(x=>x.id));if(all.length<2)return null;
- let t=key,m=mode;if(key==='auto'||mode==='auto'){const k=suggestKey(all,key==='auto'?TONICS:[key]);if(key==='auto')t=k.t;if(mode==='auto')m=k.m}
- if(key!=='auto'&&!roman){const fit=(t2,m2)=>{const T0=parseT(t2),P=buildPool(m2);return all.filter(x=>{const d=degOf(md(x.root-T0.pc),m2);return P.dia.some(y=>same(y,{deg:d[0],alt:d[1],b:BASEB[FAM[x.q]]}))}).length};
-  const k=suggestKey(all,TONICS);if(fit(k.t,k.m)-fit(t,m==='auto'?k.m:m)>=2){keyNote=`These chords sit in ${keyLabel(k.t,k.m)}, not ${keyLabel(t,m)}, so I read them in ${keyLabel(k.t,k.m)}. If you play it with a capo, that is why.`;t=k.t;m=k.m}}
- const tpc=parseT(t).pc,out=[];
- for(const s of secs){if(!s.items.length)continue;if(s.role==='other'){skipped++;continue}
-  let ch=[],dur=[];
-  for(const x of s.items){const c=sk(x.id.root-tpc,x.id.q,x.id.bass==null?null:x.id.bass-tpc),l=ch[ch.length-1];if(l&&l.o===c.o&&l.q===c.q&&l.bass===c.bass){dur[dur.length-1]+=x.d;continue}ch.push(c);dur.push(x.d)}
-  [ch,dur]=halve(ch,dur);
-  if(out.some(o=>o.role===s.role&&JSON.stringify(o.ch)===JSON.stringify(ch)))continue;
-  out.push({name:s.name,role:s.role,ch,dur})}
+ const used=blocks.filter(b=>b.items.length);if(used.reduce((a,b)=>a+b.items.length,0)<2)return null;
+ // key: read from the chords themselves (a library key is the sounding key, and capo shapes differ from it)
+ let t=key,m=mode;
+ if(!roman||key==='auto'){const modes=mode!=='auto'&&roman?[mode]:mode!=='auto'&&key==='auto'?[mode]:['ionian','aeolian','mixolydian','dorian'];const k=seedKey(used,modes);
+  if(key!=='auto'&&!roman&&(parseT(k.t).pc!==parseT(key).pc||(mode!=='auto'&&k.m!==mode)))keyNote=`Read in ${keyLabel(k.t,k.m)} from the chords themselves${mode!=='auto'?`, not ${keyLabel(key,mode)}`:''}. With a capo, the shapes you play differ from the key you hear.`;
+  t=k.t;m=k.m}
+ if(m==='auto')m='ionian';
+ const tpc=parseT(tonicFor(t,m)).pc,sheet=lyr>=chl*.5;
+ const mk=b=>{let ch=[],dur=[];for(const x of b.items){const c=sk(x.id.root-tpc,x.id.q,x.id.bass==null?null:x.id.bass-tpc),l=ch[ch.length-1],d=sheet&&!b.bars?4:x.d;if(l&&l.o===c.o&&l.q===c.q&&l.bass===c.bass){if(!sheet||b.bars)dur[dur.length-1]+=d;continue}ch.push(c);dur.push(d)}return loopOf(ch,dur)};
+ let out=[],skipped=0;
+ if(labelled){for(const b of used){if(b.role==='other'){skipped++;continue}const[ch,dur]=mk(b);if(out.some(o=>o.role===b.role&&JSON.stringify(o.ch)===JSON.stringify(ch)))continue;out.push({name:b.name,role:b.role,ch,dur})}}
+ else{ // stanzas: the first lyric stanza's pattern is the verse, the next most repeated is the chorus, a one-off is the bridge
+  const st=used.map(b=>{const[ch,dur]=mk(b);return{b,ch,dur,k:ch.map(c=>skKey(c)+'/'+c.bass).join()}}),lyricSt=st.filter(x=>x.b.lyric).length?st.filter(x=>x.b.lyric):st;
+  skipped=st.length-lyricSt.length;const G=[];for(const x of lyricSt){let g=G.find(g=>g.k===x.k);if(!g){g={k:x.k,x,n:0,first:lyricSt.indexOf(x),last:0};G.push(g)}g.n++;g.last=lyricSt.indexOf(x)}
+  const [V,...rest]=G;out.push({name:'Verse',role:'verse',ch:V.x.ch,dur:V.x.dur});
+  const others=rest.filter(g=>!(g.n===1&&g.first===lyricSt.length-1)).sort((a,b)=>b.n-a.n);skipped+=rest.length-others.length;
+  const C=others.find(g=>g.n>=2);if(C)out.push({name:'Chorus',role:'chorus',ch:C.x.ch,dur:C.x.dur});
+  const B=others.find(g=>g!==C);if(B)out.push({name:'Bridge',role:'bridge',ch:B.x.ch,dur:B.x.dur});
+  const extra=others.length-(C?1:0)-(B?1:0);if(extra>0)skipped+=extra}
+ out.forEach(s=>{if(s.ch.length>12){s.ch=s.ch.slice(0,8);s.dur=s.dur.slice(0,8)}});
  if(!out.length)return null;
  return{t,m,secs:out,skipped,keyNote};
 }
@@ -2027,7 +2049,7 @@ const MOVES={
   R.notes.push({k:'roles',t:()=>'The seed\'s chorus chords now open the song as your verse, and its verse chords become your chorus.'});return true},
  key(R){const opts=(MAJORISH(R.m)?['C','G','D','A','E']:['A','E','D','B']).filter(t=>parseT(t).pc!==parseT(R.t).pc),all=R.secs.flatMap(s=>s.ch);
   const sc=t=>{const pc=parseT(tonicFor(t,R.m)).pc;let n=0;for(const c of all)if(search(md(pc+c.o),BASEB[FAM[c.q]],null,'open').length)n++;return n};
-  let best=null;for(const t of opts){const n=sc(t),v=n+(t===(S.myKey||'C')&&MAJORISH(R.m)?1.5:0)+Math.random()*.6;if(!best||v>best.v)best={t,n,v}}
+  let best=null;for(const t of opts){const n=sc(t),v=n+(t===(S.myKey||'C')&&R.m==='ionian'?1.5:0)+Math.random()*.6;if(!best||v>best.v)best={t,n,v}}
   if(!best)return false;const from=R.t;R.t=best.t;R.notes.push({k:'key',t:R=>`From ${keyLabel(from,R.m)} to ${keyLabel(R.t,R.m)}: different open shapes and different strings ringing. ${best.n} of ${all.length} chords sit in open position here.`});return true},
  tempo(R){const b=R.bpm;let d=12+2*Math.floor(Math.random()*5),dir=b>=100?-1:b<=66?1:Math.random()<.6?-1:1;let n=Math.max(50,Math.min(160,b+dir*d));if(Math.abs(n-b)<10)n=Math.max(50,Math.min(160,b-dir*d));R.bpm=n;R.notes.push({k:'tempo',t:()=>`Tempo ${b} → ${n} bpm, ${n<b?'slower and roomier':'a little more forward'}.`});return true},
  meter(R){const from=R.meter;R.meter=from==='4/4'?'6/8':'4/4';R.notes.push({k:'meter',t:()=>from==='4/4'?'From 4/4 to a swung 6/8: the same chords with a rolling, lilting feel.':`From ${from} to a straight 4/4: the same chords on a steadier pulse.`});return true},
@@ -2121,7 +2143,7 @@ function renderSeedLists(){
 function sdTab(t){SD.tab=t;S.sdTab=t;document.querySelectorAll('#sdtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sdt===t)));['type','mine','common'].forEach(k=>$('#sdp-'+k).hidden=k!==t);if(t!=='type')renderSeedLists()}
 function typedSeed(){const txt=$('#sdtext').value,key=$('#sdkey').value,mode=$('#sdmode').value,p=seedParse(txt,key,mode);
  if(!p){$('#sderr').textContent='I could not find enough chords. Put chord names (C, Am7, D/F#), shapes (332010) or numerals (I vi IV V) on their own lines, with [Verse] or [Chorus] labels if you have them.';return null}
- $('#sderr').textContent=[p.keyNote,p.skipped?`Skipped ${p.skipped} intro, outro or solo part${p.skipped>1?'s':''}: those are usually where a song's riff lives.`:''].filter(Boolean).join(' ');
+ $('#sderr').textContent=[p.keyNote,p.skipped?`Skipped ${p.skipped} intro, outro, solo or one-off part${p.skipped>1?'s':''}: those are usually where a song's riff lives.`:''].filter(Boolean).join(' ');
  return{title:$('#sdtitle').value.trim()||'Typed-in song',by:$('#sdby').value.trim(),from:'typed',t:p.t,m:p.m,bpm:Math.max(40,Math.min(200,+$('#sdbpm').value||80)),meter:$('#sdmeter').value,secs:p.secs}}
 function setSeed(sd){$('#sdblend').value='';SD.seed=sd;S.sdSeed=sd;SD.R=null;SD.keep.clear();save();renderSeed();$('#sdres').innerHTML='';}
 function blendSeed(sd){const id=$('#sdblend').value;if(!id)return sd;const x=seedList().find(y=>y.id===id);const b=x&&x.get();if(!b||!b.secs.length)return sd;
