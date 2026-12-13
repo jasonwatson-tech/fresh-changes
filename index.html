@@ -351,11 +351,21 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
 .lseed{border-left:4px solid var(--red);padding-left:10px}
 @media (max-width:860px){.sdgrid{grid-template-columns:minmax(0,1fr)}}
 
+.gd{max-width:780px}.gdkick{margin:0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--red)}.gdhead h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:4px 0 10px}.gdlede{font-size:18px;color:var(--mute);margin:0 0 18px}
+.gdtoc ol{columns:2;column-gap:28px;margin:0;padding-left:22px}.gdtoc li{break-inside:avoid;padding:2px 0}.gdtoc a,.gdapp a,.gdlink{color:var(--blue)}
+.gdwhy{background:var(--panel);border-radius:14px;padding:16px 20px;margin:24px 0}.gdwhy h3{margin:0 0 6px}.gdwhy p{margin:0}
+.gdstep{display:grid;grid-template-columns:44px 1fr;gap:14px;border-top:1.5px solid var(--line);padding:22px 0;scroll-margin-top:12px}.gdn{width:40px;height:40px;border-radius:99px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
+.gdb h3{margin:6px 0 8px;font-size:21px}.gdb p{margin:0 0 10px}.gdb ul,.gdb ol{margin:0 0 10px;padding-left:22px}.gdb li{margin:4px 0}
+.gdcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}.gdok,.gdno{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}.gdok{border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}.gdno{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}.gdok h4{color:var(--teal);margin:0 0 6px}.gdno h4{color:var(--red);margin:0 0 6px}.gdcols ul{padding-left:18px;margin:0;font-size:15px}
+.gdapp{background:color-mix(in srgb,var(--blue) 8%,transparent);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:10px 14px}.gdnote{font-size:14px;color:var(--mute)}
+.gdcheck{list-style:none;padding-left:0!important}.gdcheck li::before{content:"☐ ";color:var(--teal);font-weight:700}
+.gdex,.gdsrc{border-top:1.5px solid var(--line);padding:22px 0}.gdex{background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:8px;border:0}.gdex h3,.gdsrc h3{margin:0 0 8px}.gdsrc ul{font-size:14px;color:var(--mute);padding-left:20px}.gdsrc a{color:inherit}
+@media (max-width:640px){.gdcols{grid-template-columns:1fr}.gdtoc ol{columns:1}.gdstep{grid-template-columns:1fr}.gdn{width:34px;height:34px;font-size:16px}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
- <div class="ttl"><h1>Fresh Changes</h1><p>Start from a song you love, keep only its chord skeleton, and turn it into a fresh, playable starter for guitar.</p><nav class="tabs" aria-label="Views"><a href="#start" aria-current="true">Start from a song</a><a href="#chords" aria-current="false">Chords</a><a href="#lyrics" aria-current="false">Lyrics</a><a href="#analyze" aria-current="false">Analyze</a></nav></div>
+ <div class="ttl"><h1>Fresh Changes</h1><p>Start from a song you love, keep only its chord skeleton, and turn it into a fresh, playable starter for guitar.</p><nav class="tabs" aria-label="Views"><a href="#start" aria-current="true">Start from a song</a><a href="#chords" aria-current="false">Chords</a><a href="#lyrics" aria-current="false">Lyrics</a><a href="#analyze" aria-current="false">Analyze</a><a href="#guide" aria-current="false">Guide</a></nav></div>
  <div class="songbar" id="songbar">
   <label class="f grow">Song title<input type="text" id="stitle" placeholder="Untitled song" autocomplete="off"></label>
   <label class="f">Saved songs<select id="ssel"></select></label>
@@ -391,7 +401,7 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
 
 <div id="tab-start" hidden>
 <section class="band start"><div class="wrap">
- <div class="sdintro"><h2>Start from a song</h2><p>Pick a song you love. Fresh Changes keeps only its chord skeleton, changes at least three things with natural moves, fits the result to open-string shapes and checks it has moved far enough from the original. Then you write the melody and the words.</p></div>
+ <div class="sdintro"><h2>Start from a song</h2><p>Pick a song you love. Fresh Changes keeps only its chord skeleton, changes at least three things with natural moves, fits the result to open-string shapes and checks it has moved far enough from the original. Then you write the melody and the words. <a href="#guide" class="gdlink">Read the step-by-step guide</a></p></div>
  <div class="sdgrid">
   <div class="sdcol">
    <h3>1. Pick a seed</h3>
@@ -422,6 +432,201 @@ select.du{font:600 13px Barlow,sans-serif;color:var(--mute);background:transpare
    <div id="sdres" class="sdres" aria-live="polite"><p class="empty">Your starter appears here: each change with its reason, the open shapes to play, and how many traits it still shares with the seed.</p></div>
   </div>
  </div>
+</div></section>
+</div>
+
+<div id="tab-guide" hidden>
+<section class="band guide"><div class="wrap gd">
+ <header class="gdhead">
+  <p class="gdkick">Guide</p>
+  <h2>From a song you love to a song that's yours</h2>
+  <p class="gdlede">A ten-step method for intermediate guitarists writing indie, folk and bedroom pop. You keep the parts of a song that everyone is free to use, change enough of them that the result stands on its own, then write your own melody and words. Every step tells you which part of Fresh Changes does the work.</p>
+  <nav class="gdtoc" aria-label="Steps"><ol>
+   <li><a href="#g-rule">Know what's free</a></li>
+   <li><a href="#g-love">Name what you love</a></li>
+   <li><a href="#g-strip">Strip it to a skeleton</a></li>
+   <li><a href="#g-shift">Change three things</a></li>
+   <li><a href="#g-voice">Make it fit your hands</a></li>
+   <li><a href="#g-check">Check the distance</a></li>
+   <li><a href="#g-groove">Find your own groove</a></li>
+   <li><a href="#g-melody">Write your melody</a></li>
+   <li><a href="#g-words">Write your words</a></li>
+   <li><a href="#g-final">Shape it and do a final check</a></li>
+  </ol></nav>
+ </header>
+
+ <aside class="gdwhy">
+  <h3>Why this works</h3>
+  <p>Writers have always built new songs on old ones. Jazz players call it a <em>contrafact</em>: Charlie Parker wrote new tunes over the chords of standards, and "rhythm changes" (the chords of "I Got Rhythm") carry hundreds of songs. Songwriting teachers use the same idea as an exercise: Mark Winkler has students keep a song's shape and rhyme scheme and rewrite everything else from their own life. US courts now say plainly that chord progressions and harmonic rhythm are building blocks anyone can use. The craft is in what you add.</p>
+ </aside>
+
+ <article class="gdstep" id="g-rule">
+  <div class="gdn">1</div>
+  <div class="gdb">
+   <h3>Know what's free and what isn't</h3>
+   <p>Before you touch a song, sort its parts into two piles.</p>
+   <div class="gdcols">
+    <div class="gdok"><h4>Free to use</h4><ul>
+     <li>The chord progression and how long each chord lasts</li>
+     <li>Key, tempo, meter and general feel or genre</li>
+     <li>Song form: verse, chorus, bridge, pre-chorus</li>
+     <li>Common rhythms, strum patterns and short scale runs</li>
+     <li>The instruments and production style</li>
+     <li>The subject or emotional angle (heartbreak, a hometown, a drive at night)</li>
+     <li>A title on its own (titles and short phrases can't be copyrighted)</li>
+    </ul></div>
+    <div class="gdno"><h4>Not yours</h4><ul>
+     <li>The melody of the vocal or any lead line</li>
+     <li>The lyrics, including a distinctive line or image</li>
+     <li>A signature riff, hook or intro lick</li>
+     <li>The recording itself (no samples without a licence)</li>
+     <li>A pile-up of many small borrowed pieces that, together, make yours sound like theirs</li>
+    </ul></div>
+   </div>
+   <p>That last point is the trap. In 2023 a jury cleared Ed Sheeran's "Thinking Out Loud" of copying "Let's Get It On". In a related case in 2024, the Second Circuit held that a common chord progression with a common rhythm is not protected, and in 2025 the Supreme Court declined to hear an appeal. In 2022 the Ninth Circuit threw out the "Dark Horse" verdict because a simple eight-note figure was too basic to own. But in the "Blurred Lines" case (affirmed 2018) a jury found infringement when a song shared a whole cluster of a record's details. So borrow one or two building blocks, never the whole package.</p>
+   <p class="gdnote">This is a songwriting guide, not legal advice. If you are releasing commercially and a song still feels close, ask a music lawyer.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-love">
+  <div class="gdn">2</div>
+  <div class="gdb">
+   <h3>Name what you love about the song</h3>
+   <p>Listen three times without your guitar. Each time, write one sentence about what hits you: "the chorus drops instead of lifting", "it never settles on the home chord", "it feels like walking home at 2 am", "the guitar rings over everything". Then put each sentence in a pile from step 1.</p>
+   <p>The free pile is your brief. The other pile is a list of things to stay away from. If most of what you love is the melody or one riff, pick a different seed: that love is hard to carry over without copying.</p>
+   <p class="gdapp"><b>In Fresh Changes:</b> look the song up in the artist library on <a href="#start">Start from a song</a> to fill in its key and tempo, or study the artist's eras and traits on the <a href="#analyze">Analyze</a> tab.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-strip">
+  <div class="gdn">3</div>
+  <div class="gdb">
+   <h3>Strip it to a skeleton</h3>
+   <p>Get the chords and reduce them to Roman numerals, bar lengths, key, tempo, meter and sections. Throw away the words, the melody and any riff. Thinking in numerals (I, vi, IV) instead of chord names stops you hearing the original in your head and lets you move it anywhere.</p>
+   <p class="gdapp"><b>In Fresh Changes:</b> on <a href="#start">Start from a song</a>, type the chords, pick one of <i>Common songs</i>, or use <i>Find the chords on Ultimate Guitar</i> and paste the whole sheet. The paste reader skips the lyric lines, finds the repeating pattern in each section and works out the key. <i>Save to Your songs</i> keeps only the skeleton. Paste it on <a href="#analyze">Analyze</a> to see why each chord feels the way it does.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-shift">
+  <div class="gdn">4</div>
+  <div class="gdb">
+   <h3>Change at least three things, with natural moves</h3>
+   <p>Pick three or more of these. Prefer moves that sound familiar and easy: a song that tries too hard to be different just sounds awkward.</p>
+   <ul class="gdmoves">
+    <li><b>Key or mode.</b> Move to a key with more open strings, or switch major for its relative minor.</li>
+    <li><b>Chord swaps.</b> Trade a chord for a close cousin with the same job: vi for I, ii for IV, iii for I, a ♭VII for V.</li>
+    <li><b>Starting point.</b> Start the chorus somewhere else, for example on vi instead of I, so it opens in shadow.</li>
+    <li><b>Harmonic rhythm.</b> Hold chords for two bars, or push a change early, so the chords move at a different speed.</li>
+    <li><b>Meter and tempo.</b> 4/4 becomes a swaying 6/8, or the tempo moves by more than 10 bpm.</li>
+    <li><b>Form.</b> Add a pre-chorus, drop the bridge, end on a short stinger.</li>
+   </ul>
+   <p class="gdapp"><b>In Fresh Changes:</b> <i>Close</i>, <i>Fresh</i> and <i>Far</i> make three, four or five changes, each shown with its reason. Keep the changes you like and reroll the rest. <i>Blend</i> takes the chorus from a second song, which pulls you further from either one.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-voice">
+  <div class="gdn">5</div>
+  <div class="gdb">
+   <h3>Make it fit your hands</h3>
+   <p>The same numerals feel new in new shapes. Choose voicings where strings ring from one chord to the next, use a capo to get open shapes in any key, and let the bass walk through inversions (C, C/B, Am) instead of jumping. Keep it plain at first: get the song playable and recorded, then add colour.</p>
+   <p class="gdapp"><b>In Fresh Changes:</b> press <i>Open in Chords</i> on your starter. On the <a href="#chords">Chords</a> tab, the <i>Voicing</i> button on each card steps through voice-led shapes, and the capo banner shows the shape to play. <i>Embellish</i> adds sus chords, sevenths and moving inner lines when you're ready.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-check">
+  <div class="gdn">6</div>
+  <div class="gdb">
+   <h3>Check the distance</h3>
+   <p>Compare your skeleton with the seed on five traits: the order of the numerals, the bar lengths, the tempo (within 10 bpm counts as the same), the meter and the key. If three or more still match, go back to step 4 and change another one.</p>
+   <p>Then do an ear test. Play your progression to someone who knows the seed. If they name it within two bars, change the rhythm or the first chord.</p>
+   <p class="gdapp"><b>In Fresh Changes:</b> every starter shows how many traits it still shares with the seed and asks you to shift again at three.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-groove">
+  <div class="gdn">7</div>
+  <div class="gdb">
+   <h3>Find your own groove</h3>
+   <p>Don't copy the seed's strum pattern or guitar figure note for note: rhythm is half of what makes a part recognisable. Try the opposite of the original. A strummed song becomes fingerpicked, a busy part becomes slow whole notes, straight eighths become a lilt. Record a minute of each and keep the one that makes you want to sing.</p>
+   <p class="gdapp"><b>In Fresh Changes:</b> play the song on the <a href="#chords">Chords</a> tab and switch the pattern between Fingerpick, Soft strum, Strum, Picked, Whole notes and 6/8 lilt. Set the tempo to the one you will record at.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-melody">
+  <div class="gdn">8</div>
+  <div class="gdb">
+   <h3>Write your melody, away from the original</h3>
+   <p>This is the step that makes the song yours, and the one where copying happens by accident. Stop listening to the seed song now.</p>
+   <ol class="gdsub">
+    <li><b>Sing nonsense first.</b> Loop your progression and sing vowels or made-up words into a voice memo for five minutes. Don't judge. Keep the bits you catch yourself humming later.</li>
+    <li><b>Build from a small idea.</b> Andrea Stolpe (Berklee) teaches three tools: a short <em>motif</em>, <em>repetition</em> so the ear can hold on, and <em>contrast</em> so it doesn't get bored. Shape a motif with note length, rests, phrase length, and whether the phrase starts before, on or after the downbeat, not just with pitch.</li>
+    <li><b>Make the chorus different from the verse.</b> Change at least two of: range (verse lower, chorus higher), note length (verse quick and talky, chorus held), where phrases start (verse after the beat, chorus on it) and phrase length.</li>
+    <li><b>Run the hum test.</b> Hum the seed's melody over your chords. If yours follows the same ups and downs in the same rhythm, change its rhythm or the note it starts on.</li>
+   </ol>
+   <p class="gdapp"><b>In Fresh Changes:</b> loop one section on the <a href="#chords">Chords</a> tab while you sing. Record the voice memo straight into your DAW over the guitar so the ideas stay with the chords.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-words">
+  <div class="gdn">9</div>
+  <div class="gdb">
+   <h3>Write your words with Pattison's tools</h3>
+   <p>You can share the seed's subject, never its lines. Pat Pattison's <em>Writing Better Lyrics</em> (Berklee) gives a dependable order of work:</p>
+   <ol class="gdsub">
+    <li><b>Object writing.</b> Ten minutes on one object from your own life, using all seven senses: sight, sound, smell, taste, touch, body and motion. This is where your specific images come from, and specific images are what make a song sound like you.</li>
+    <li><b>Title first.</b> Pick a title and put it in the first or last line of the chorus, where it gets the most weight.</li>
+    <li><b>Show in the verses, sum up in the chorus.</b> Verses carry the pictures and the story. The chorus says what they add up to.</li>
+    <li><b>Match stability to the section.</b> Pattison says rhyme makes motion: an even number of lines with matched pairs (abab, aabb) feels settled, so it suits a chorus; odd line counts or abba leave a section hanging, so they suit a verse leading on.</li>
+    <li><b>Rhyme on the slant.</b> Family rhymes (same vowel, a related consonant: <i>home / alone</i>, <i>back / that</i>) sound natural; perfect rhymes can sound sing-song.</li>
+    <li><b>Fit the words to the tune.</b> Stressed syllables land on strong beats and long notes. Speak the line, then sing it: if the stress moves, rewrite the line, not the melody.</li>
+   </ol>
+   <p class="gdapp"><b>In Fresh Changes:</b> press <i>Write lyrics</i> to turn your chords into a lyric sheet. The <a href="#lyrics">Lyrics</a> tab has an object writing timer, rhymes grouped by Pattison's types, a thesaurus, and checks for title placement, stability, show vs tell, point of view and straight rhymes.</p>
+  </div>
+ </article>
+
+ <article class="gdstep" id="g-final">
+  <div class="gdn">10</div>
+  <div class="gdb">
+   <h3>Shape it, record it, and do a final check</h3>
+   <p>Lay out the whole song: verse, chorus, verse, chorus, and a bridge or a short stinger if the song needs a change of view. Record the guitar to a click in your DAW first, then layer the rest. Give the arrangement its own identity: if the seed was a full band, try one guitar and a voice; if it was sparse, add a pad or a second guitar that rings.</p>
+   <p>Before you share it, go down this list.</p>
+   <ul class="gdcheck">
+    <li>No line, image or hook phrase from the seed's lyrics</li>
+    <li>Your melody passes the hum test against the seed</li>
+    <li>No riff, intro or lead lick played the way the seed plays it</li>
+    <li>The chords changed in at least three ways, and fewer than three traits match</li>
+    <li>It doesn't share the whole package: tempo, key, groove, instruments and a hook all at once</li>
+    <li>Someone who knows the seed doesn't name it after a verse and a chorus</li>
+   </ul>
+  </div>
+ </article>
+
+ <section class="gdex">
+  <h3>A worked example</h3>
+  <p><b>Seed:</b> the four-chord pop loop I–V–vi–IV, played as G–D–Em–C, one bar each, in 4/4 at 100 bpm, the same in verse and chorus.</p>
+  <ol>
+   <li><b>Key:</b> moved to C to use open strings and a G pedal.</li>
+   <li><b>Chord swap:</b> V becomes iii in the verse, so it reads I–iii–vi–IV: C/G–Em–Am–Fmaj7.</li>
+   <li><b>Harmonic rhythm:</b> two bars per chord.</li>
+   <li><b>Meter and tempo:</b> swaying 6/8 at about 66 bpm.</li>
+   <li><b>Chorus:</b> starts in shadow on vi and lifts with ♭VII: Am–F–C–B♭.</li>
+  </ol>
+  <p>Shared traits with the seed: none of order, bar lengths, tempo, meter or key. Then the melody and words start from a voice memo and ten minutes of object writing about something only you saw.</p>
+ </section>
+
+ <section class="gdsrc">
+  <h3>Sources</h3>
+  <ul>
+   <li><a href="https://law.justia.com/cases/federal/appellate-courts/ca2/23-905/23-905-2024-11-01.html" target="_blank" rel="noopener">Structured Asset Sales v. Sheeran</a>, 2nd Cir. 2024; <a href="https://www.authorsalliance.org/2025/06/23/bonds-beats-and-lawsuits-how-ed-sheeran-won/" target="_blank" rel="noopener">Authors Alliance on the 2025 Supreme Court denial</a></li>
+   <li><a href="https://law.justia.com/cases/federal/appellate-courts/ca9/20-55401/20-55401-2022-03-10.html" target="_blank" rel="noopener">Gray v. Hudson</a> ("Dark Horse"), 9th Cir. 2022</li>
+   <li><a href="https://dcbar.org/news-events/publications/d-c-bar-blog/music-copyrights-and-blurred-lines-a-look-at-recen" target="_blank" rel="noopener">D.C. Bar on "Blurred Lines" and recent music cases</a></li>
+   <li><a href="https://www.copyright.gov/circs/circ33.pdf" target="_blank" rel="noopener">US Copyright Office, Circular 33: Works not protected</a> (titles, short phrases)</li>
+   <li><a href="https://en.wikipedia.org/wiki/Contrafact" target="_blank" rel="noopener">Contrafact</a> (Wikipedia)</li>
+   <li><a href="https://www.musicconnection.com/tip-jar-rewriting-the-beatles/" target="_blank" rel="noopener">Mark Winkler, "Rewriting the Beatles"</a>, Music Connection, 2025</li>
+   <li><a href="https://online.berklee.edu/takenote/simple-tools-for-better-melodies/" target="_blank" rel="noopener">Andrea Stolpe, "Mastering Melody"</a>, Berklee Online</li>
+   <li><a href="https://americansongwriter.com/motion-creates-e-motion-in-songwriting/" target="_blank" rel="noopener">Pat Pattison, "Motion Creates E-motion"</a>, American Songwriter; and his book <i>Writing Better Lyrics</i></li>
+  </ul>
+ </section>
 </div></section>
 </div>
 
@@ -1726,9 +1931,10 @@ $('#aguide').onclick=e=>{const a=ARTISTS&&ARTISTS.find(x=>x.id===ACUR);if(!a||!S
  if(!x)return;$('#like').value=x.k==='A'?`${x.ti} (${x.ar})`:`${x.ti} by ${x.ar}`;location.hash='chords';showTab();applyStyle(x,$('#like').value);window.scrollTo({top:0,behavior:'smooth'})};
 
 function showTab(){
- const h=location.hash,ly=h==='#lyrics',an=h==='#analyze',ch=h==='#chords',st=!ly&&!an&&!ch;$('#tab-song').hidden=!ch;$('#tab-start').hidden=!st;$('#tab-lyrics').hidden=!ly;$('#tab-analyze').hidden=!an;$('#setup').hidden=!ch;$('#songbar').hidden=an||st;
- document.querySelectorAll('.tabs a').forEach(a=>{const r=a.getAttribute('href');a.setAttribute('aria-current',String(r===h||(r==='#start'&&st)))});
+ const h=location.hash,gd=h==='#guide'||h.startsWith('#g-'),ly=h==='#lyrics',an=h==='#analyze',ch=h==='#chords',st=!ly&&!an&&!ch&&!gd;$('#tab-guide').hidden=!gd;$('#tab-song').hidden=!ch;$('#tab-start').hidden=!st;$('#tab-lyrics').hidden=!ly;$('#tab-analyze').hidden=!an;$('#setup').hidden=!ch;$('#songbar').hidden=an||st||gd;
+ document.querySelectorAll('.tabs a').forEach(a=>{const r=a.getAttribute('href');a.setAttribute('aria-current',String(r===h||(r==='#start'&&st)||(r==='#guide'&&gd)))});
  if(ly){renderSheet();senseTrack();loadWords();wordTools()}
+ if(gd&&h!=='#guide'){const t=document.querySelector(h);if(t)requestAnimationFrame(()=>t.scrollIntoView())}
 }
 window.addEventListener('hashchange',showTab);
 $('#cap').onclick=capture;$('#lnew').onclick=()=>{if(saveSong(true))renderSheet()};
