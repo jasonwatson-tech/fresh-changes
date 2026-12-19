@@ -672,9 +672,9 @@ function halve(ch,dur){ // a section that plays the same loop twice is stored on
 }
 // Reads typed charts and pasted chord sheets (Ultimate Guitar style: chords over lyrics, stanzas split by blank lines, no labels)
 function loopOf(ch,dur){const n=ch.length;for(let p=2;p<=n/2;p++){let m=0;for(let i=0;i<n;i++)if(skKey(ch[i])===skKey(ch[i%p])&&ch[i].bass===ch[i%p].bass)m++;if(m===n||n>=8&&m/n>=.85)return[ch.slice(0,p),dur.slice(0,p)]}return[ch,dur]}
-function seedKey(blocks,modes){
+function seedKey(blocks,modes,tonics){
  const all=blocks.flatMap(b=>b.items.map(x=>x.id));let best=null;
- for(const t of TONICS)for(const m of modes){const T0=parseT(t),P=buildPool(m),tq=P.tonic.b;let s=m==='ionian'?.1*all.length:m==='aeolian'?.06*all.length:0;
+ for(const t of tonics||TONICS)for(const m of modes){const T0=parseT(t),P=buildPool(m),tq=P.tonic.b;let s=m==='ionian'?.1*all.length:m==='aeolian'?.06*all.length:0;
   const isT=x=>x&&md(x.root-T0.pc)===0&&BASEB[FAM[x.q]]===tq;
   for(const x of all){const d=degOf(md(x.root-T0.pc),m),c={deg:d[0],alt:d[1],b:BASEB[FAM[x.q]]};if(P.dia.some(y=>same(y,c)))s+=3;else if(P.bor.some(y=>same(y,c)))s+=1;if(isT(x))s+=.5}
   for(const b of blocks){if(isT(b.items[0]&&b.items[0].id))s+=4;if(isT(b.items[b.items.length-1]&&b.items[b.items.length-1].id))s+=1}
@@ -705,7 +705,10 @@ function seedParse(text,key,mode){
  const used=blocks.filter(b=>b.items.length);if(used.reduce((a,b)=>a+b.items.length,0)<2)return null;
  // key: read from the chords themselves (a library key is the sounding key, and capo shapes differ from it)
  let t=key,m=mode;
- if(!roman||key==='auto'){const modes=mode!=='auto'&&roman?[mode]:mode!=='auto'&&key==='auto'?[mode]:['ionian','aeolian','mixolydian','dorian'];const k=seedKey(used,modes);
+ const M4=['ionian','aeolian','mixolydian','dorian'];
+ if(key!=='auto'&&!roman){const k=seedKey(used,mode!=='auto'?[mode]:M4,[key]),k2=seedKey(used,M4);t=key;m=k.m;
+  if(parseT(k2.t).pc!==parseT(key).pc||k2.m!==m)keyNote=`Read in ${keyLabel(key,m)}, as you chose. The chords alone also fit ${keyLabel(k2.t,k2.m)}: set Key to Find it to use that.`}
+ else if(!roman||key==='auto'){const modes=mode!=='auto'&&roman?[mode]:mode!=='auto'&&key==='auto'?[mode]:['ionian','aeolian','mixolydian','dorian'];const k=seedKey(used,modes);
   if(key!=='auto'&&!roman&&(parseT(k.t).pc!==parseT(key).pc||(mode!=='auto'&&k.m!==mode)))keyNote=`Read in ${keyLabel(k.t,k.m)} from the chords themselves${mode!=='auto'?`, not ${keyLabel(key,mode)}`:''}. With a capo, the shapes you play differ from the key you hear.`;
   t=k.t;m=k.m}
  if(m==='auto')m='ionian';
@@ -721,7 +724,7 @@ function seedParse(text,key,mode){
   const C=others.find(g=>g.n>=2);if(C)out.push({name:'Chorus',role:'chorus',ch:C.x.ch,dur:C.x.dur});
   const B=others.find(g=>g!==C);if(B)out.push({name:'Bridge',role:'bridge',ch:B.x.ch,dur:B.x.dur});
   const extra=others.length-(C?1:0)-(B?1:0);if(extra>0)skipped+=extra}
- out.forEach(s=>{if(s.ch.length>12){s.ch=s.ch.slice(0,8);s.dur=s.dur.slice(0,8)}});
+ out=out.flatMap(s=>{const n=s.ch.length;if(n<=12)return[s];const k=Math.ceil(n/12),sz=Math.ceil(n/k),r=[];for(let i=0;i<k;i++)r.push({...s,name:i?s.name+', part '+(i+1):s.name,ch:s.ch.slice(i*sz,(i+1)*sz),dur:s.dur.slice(i*sz,(i+1)*sz)});return r});
  if(!out.length)return null;
  return{t,m,secs:out,skipped,keyNote};
 }
@@ -766,7 +769,7 @@ const MOVES={
    if(s.dur.join()===old&&s.ch.length>1){s.ch.forEach((c,i)=>{if(!c.pass&&!(s.ch[i+1]&&s.ch[i+1].pass))s.dur[i]=i%2?4:8});fixTotal(s)}
    if(s.dur.join()!==old){any=true;slowIt?slow++:fast++}}
   if(any)R.notes.push({k:'rhythm',t:()=>slow&&!fast?'Two bars per chord instead of one (the V stays short, as punctuation): the same changes breathe more slowly.':fast&&!slow?'Mixed harmonic rhythm: a long first chord, then the changes come quicker.':'Bar lengths reshaped: slower where the seed was busy, quicker where it was slow.'});return any},
- rotate(R,only){let any=false;for(const s of only||live(R)){const n=s.ch.length;if(n<3||s.role==='chorus'&&S.shadow&&s.ch[0].o===9&&!only)continue;const old=skCollapse(s.ch).join(),opts=[];
+ rotate(R,only){let any=false;for(const s of only||live(R)){const n=s.ch.length;const sc=s.src.ch,sd=s.src.dur,sl=sc[sc.length-1];if(n<3||sl.o===0&&FAM[sl.q]===FAM[DIA(R.m)[0].q]||sd.length>1&&sd[sd.length-1]>Math.max(...sd.slice(0,-1))||s.role==='chorus'&&S.shadow&&s.ch[0].o===9&&!only)continue;const old=skCollapse(s.ch).join(),opts=[];
    for(let r=1;r<n;r++){const ch=s.ch.slice(r).concat(s.ch.slice(0,r));if(ch[0].pass||skKey(ch[0])===skKey(s.ch[0]))continue;if(!startOK(s.role,ch[0],R.m))continue;if(skCollapse(ch).join()===old)continue;opts.push(r)}
    if(!opts.length)continue;const r=s.role==='chorus'&&S.shadow?(opts.find(r=>s.ch[r].o===9)||rnd(opts)):rnd(opts),f0=s.ch[0];
    s.ch=s.ch.slice(r).concat(s.ch.slice(0,r));s.dur=s.dur.slice(r).concat(s.dur.slice(0,r));const f1=s.ch[0];s.notes.push(R=>`Starts on ${rnS(f1,R.m)} instead of ${rnS(f0,R.m)}: the same loop, entered from a different place.`);any=true}
@@ -823,6 +826,8 @@ function makeStarter(seed,far,prev){
   // distance check (loosened v28): only a near copy, 4+ shared traits, gets one more natural move (tempo, key or bar lengths).
   // Familiar sections and chord orders are allowed: a chord progression alone is not protected, the melody and words make it yours.
   {const tr=traits(R);if(tr.filter(x=>x.sh).length>=TOOCLOSE)for(const[k2,id]of[['tempo','tempo'],['key','key'],['bars','rhythm']]){if(tr.find(x=>x.k===k2).sh&&!R.done.includes(id)&&MOVES[id](R)){R.done.push(id);R.auto.push(MOVEN[id]);break}}}
+  {for(const s of live(R)){if(skCollapse(s.ch).join()!==skCollapse(s.src.ch).join())continue;if(far==='close'&&live(R).some(x=>skCollapse(x.ch).join()!==skCollapse(x.src.ch).join()))break;
+   const ok=MOVES.swap(R,[s])?'swap':MOVES.rotate(R,[s])?'rotate':MOVES.lift(R,[s])?'lift':MOVES.borrow(R,[s])?'borrow':null;if(ok&&!R.done.includes(ok))R.done.push(ok)}}
   const bad=R.secs.some(s=>s.ch.length>=3&&cliches(s.ch.map(c=>rch(c,R.m)),S.blocked).length);
   if(!bad)break;
  }
