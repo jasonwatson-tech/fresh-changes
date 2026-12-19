@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fresh Pages</title>
-<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. A clean chord-chart reharmonizer and song starter generator with strummed playback.">
+<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. Each chord is labelled with its job in functional harmony (home, away, tension) and each section names its cadence. A clean chord-chart reharmonizer and song starter generator with strummed playback.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#101217);--paper:light-dark(#ffffff,#1a1d24);--ink:light-dark(#14161c,#eceef3);--mute:light-dark(#5d6371,#9aa1b0);--line:light-dark(#dde0e6,#2c313c);--acc:light-dark(#2f43ff,#8c99ff);--accbg:light-dark(#eef0ff,#232a52);--red:var(--acc);--warn:light-dark(#b3261e,#ff8a80);--band:#14161c}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#101217);--paper:light-dark(#ffffff,#1a1d24);--ink:light-dark(#14161c,#eceef3);--mute:light-dark(#5d6371,#9aa1b0);--line:light-dark(#dde0e6,#2c313c);--acc:light-dark(#2f43ff,#8c99ff);--accbg:light-dark(#eef0ff,#232a52);--red:var(--acc);--warn:light-dark(#b3261e,#ff8a80);--band:#14161c;--hm:light-dark(#dff1ef,#143a37);--hmi:light-dark(#0b5d57,#7fd6cd);--aw:light-dark(#fdf0d8,#3d2e10);--awi:light-dark(#8a5300,#ffc56b);--te:light-dark(#fde3e1,#43191a);--tei:light-dark(#a3231c,#ff9b93)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -91,6 +91,16 @@ details.lib summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44p
 .alt{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;text-align:left;max-width:300px}
 .alt b{font:600 19px Newsreader,Georgia,serif;margin-right:6px}
 .alt small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.job{display:inline-block;width:max-content;font-size:12px;font-weight:600;line-height:1.2;padding:2px 7px;border-radius:99px;margin:2px 0 3px}
+.jT{background:var(--hm);color:var(--hmi)}.jPD{background:var(--aw);color:var(--awi)}.jD{background:var(--te);color:var(--tei)}.jC{background:var(--line);color:var(--mute)}
+.rl i{font-style:normal;font-weight:600}.rl .tT{color:var(--hmi)}.rl .tPD{color:var(--awi)}.rl .tD{color:var(--tei)}.rl .tC{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:14px 0 0;font-size:14px}
+.legend>b{width:100%;font-size:15px}
+.path{margin:4px 0 2px;font-size:15px}
+.seedl span{opacity:.85}
+.alts h4{font:600 14px "Instrument Sans",sans-serif;margin:10px 0 6px}
+.alts .opts+.opts{margin-top:10px}
+.alt .job{margin-left:4px;vertical-align:1px}
 .foot{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--mute)}
 .empty{text-align:center;padding:60px 10px;color:var(--mute)}
 .empty h2{color:var(--ink);font-size:30px;margin-bottom:8px}
@@ -886,7 +896,7 @@ function readSeed(quiet){
  SEED={title:$('#ti').value.trim()||'Untitled song',by:$('#by').value.trim(),from:'typed',t:p.t,m:p.m,bpm:Math.max(40,Math.min(200,+$('#bpm').value||80)),meter:$('#meter').value,secs:p.secs};
  const notes=[p.keyNote,p.skipped?`Skipped ${p.skipped} intro, outro or solo part${p.skipped>1?'s':''}.`:''].filter(Boolean).join(' ');
  $('#read').hidden=false;
- $('#read').innerHTML=`<h3>Read as ${esc(keyLabel(p.t,p.m))}</h3>`+p.secs.map(s=>`<div class="rl"><b>${esc(s.name)}</b><span>${s.ch.map((c,i)=>esc(rnS(c,p.m))+(s.dur[i]!==4?`<small> ×${esc(String(s.dur[i]/4).replace('.5','½'))}</small>`:'')).join(' · ')}</span></div>`).join('')+(notes?`<p class="hint">${esc(notes)}</p>`:'');
+ $('#read').innerHTML=`<h3>Read as ${esc(keyLabel(p.t,p.m))}</h3>`+p.secs.map(s=>`<div class="rl"><b>${esc(s.name)}</b><span>${s.ch.map((c,i)=>`<i class="t${job(c,p.m).j}">${esc(rnS(c,p.m))}</i>`+(s.dur[i]!==4?`<small> ×${esc(String(s.dur[i]/4).replace('.5','½'))}</small>`:'')).join(' · ')}</span></div>`).join('')+(notes?`<p class="hint">${esc(notes)}</p>`:'');
  $('#go').disabled=false;return SEED;
 }
 let rt=0;
@@ -911,9 +921,30 @@ function go(){if(!readSeed())return;stop();if(R&&R.seed.title!==SEED.title)SD.ke
 $('#go').onclick=()=>{SD.keep.clear();R=null;go();if(innerWidth<980)$('#page').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 
 // ---------- per-chord alternatives (the re-harmonizer's hand tools) ----------
+// ---------- chord jobs (functional harmony) ----------
+SUBWHY['4>2']='iii shares two notes with V: a softer stand-in that leans toward home instead of pulling hard';SUBWHY['2>4']='V shares two notes with iii and turns a home-leaning chord into real tension';
+const JOBN={T:'Home',PD:'Away',D:'Tension',C:'Colour'};
+const JOBT={T:'Home chords feel settled. Phrases start and end here. I, vi and iii can stand in for each other.',
+ PD:'Away chords move out from home and set up tension. They usually go on to a Tension chord, or straight home for a soft "amen" ending.',
+ D:'Tension chords pull back toward home. Delay that return and the listener keeps leaning in.',
+ C:'A colour chord from outside the usual home, away, tension pattern: it shades the phrase rather than steering it.'};
+function job(c,m){if(c.sec)return{j:'D',tg:c.sec};const r=rch(c,m);let j=r.fn==='C'?'C':r.fn||'C';return{j,bor:r.k!=='dia'}}
+const isHome=(c,m)=>c.o===0&&FAM[c.q]===FAM[DIA(m)[0].q];
+function cadence(s,m){const n=s.ch.length,b=s.ch[n-1],a=s.ch[n-2];if(!b)return'';const jb=job(b,m).j,ja=a?job(a,m).j:'';
+ if(isHome(b,m)){if(a&&a.o===10)return'Ends with ♭VII to home: the folk-rock landing, home without the tug of the leading tone.';if(ja==='D')return'Ends with tension resolving home (authentic cadence): a full stop.';if(ja==='PD')return'Ends with an away chord going straight home (plagal, the "amen" ending): a soft landing.';return'Ends at home: settled.'}
+ if(jb==='D')return'Ends on tension (half cadence): a question that pulls you into what comes next.';
+ if(jb==='T'&&ja==='D')return'Tension lands on a home-family chord instead of home (deceptive cadence): a surprise that keeps the song going.';
+ if(jb==='PD')return'Ends away from home: open-ended, so the next section feels like an answer.';
+ if(jb==='T')return'Ends on a home-family chord, not home itself: settled, but not final.';
+ return'Ends on a colour chord: unresolved and atmospheric.'}
+function pathTxt(s,m){const L=[];s.ch.forEach(c=>{const j=JOBN[job(c,m).j];if(L[L.length-1]!==j)L.push(j)});return L.join(' → ')}
+const jobChip=(c,m)=>{const x=job(c,m);return`<span class="job j${x.j}">${JOBN[x.j]}${x.tg!=null?' → '+esc(rnS(sk(x.tg,c.secq||'min',null),m)):''}${x.bor&&x.tg==null?', borrowed':''}</span>`};
+function legend(){const T0=skT(R.t,R.m),g={T:[],PD:[],D:[]};DIA(R.m).forEach(d=>{if(d.q==='dim'&&d.fn!=='D')return;const c=sk(d.o,d.q,null);(g[d.fn]||[]).push(`${esc(rnS(c,R.m))} ${esc(nmS(c,R))}`)});
+ return`<div class="legend"><b>Chord jobs in ${esc(keyLabel(R.t,R.m))}</b>${['T','PD','D'].map(k=>`<span><span class="job j${k}">${JOBN[k]}</span> ${g[k].join(', ')}</span>`).join('')}</div>`}
+
 function altsFor(s,i){
  const c=s.ch[i],m=R.m,[p,x]=nbr(s,i),out=[],seen=new Set([skKey(c)+(c.bass??'')]);
- const add=(nc,why)=>{const k=skKey(nc)+(nc.bass??'');if(seen.has(k))return;seen.add(k);out.push({nc,why})};
+ const add=(nc,why)=>{const k=skKey(nc)+(nc.bass??'');if(seen.has(k))return;seen.add(k);out.push({nc,why,same:job(nc,m).j===job(c,m).j&&!job(nc,m).bor&&nc.bass==null})};
  const d=diaIdx(c,m);
  if(d>=0&&SUBS[d])for(const[nd]of SUBS[d]){const D=DIA(m)[nd];if(!D||D.q==='dim')continue;const nc=sk(D.o,D.q,null);if(!okT(p,nc,m)||!okT(nc,x,m))continue;add(nc,(SUBWHY[d+'>'+nd]||'same job in the phrase')+'.')}
  if(MAJORISH(m)){
@@ -933,7 +964,7 @@ function undo(){const h=HIST.pop();if(!h)return;R.secs=h.secs;SEL=null;render()}
 // ---------- render ----------
 const barsTxt=d=>{const b=d/4;if(b===1)return'1 bar';if(b<1)return b===.5?'½ bar':d===1?'1 beat':d+' beats';return(b%1===.5?Math.floor(b)+'½':b%1?d+' beats':b)+(b%1&&b%1!==.5?'':' bars')};
 function tile(s,si,c,i){const v=s.v&&s.v[i],ch=c.why||c.pass;
- return`<button type="button" class="tile${ch?' ch':''}${SEL&&SEL[0]===si&&SEL[1]===i?' sel':''}" data-t="${si}.${i}" aria-label="${esc(rnS(c,R.m)+', '+nmS(c,R)+', '+barsTxt(s.dur[i])+'. Show other chords for this spot')}"><span class="rn">${esc(rnS(c,R.m))}</span><span class="nm">${esc(nmS(c,R))}</span><span class="bars">${esc(barsTxt(s.dur[i]))}</span>${v?diagram(v,md(skT(R.t,R.m).pc+c.o),0)+`<code>${esc(frStr(v.fr))}</code>`:''}</button>`}
+ return`<button type="button" class="tile${ch?' ch':''}${SEL&&SEL[0]===si&&SEL[1]===i?' sel':''}" data-t="${si}.${i}" aria-label="${esc(rnS(c,R.m)+', '+nmS(c,R)+', '+barsTxt(s.dur[i])+'. Show other chords for this spot')}"><span class="rn">${esc(rnS(c,R.m))}</span>${jobChip(c,R.m)}<span class="nm">${esc(nmS(c,R))}</span><span class="bars">${esc(barsTxt(s.dur[i]))}</span>${v?diagram(v,md(skT(R.t,R.m).pc+c.o),0)+`<code>${esc(frStr(v.fr))}</code>`:''}</button>`}
 function render(){
  const box=$('#page');if(!R){return}
  const tr=traits(R),n=tr.filter(x=>x.sh).length,seedName=R.seed.title;
@@ -942,17 +973,22 @@ function render(){
  <div class="tools"><button type="button" class="btn" id="play">Play</button><button type="button" class="btn" id="again">Try again</button><button type="button" class="btn" id="undo"${HIST.length?'':' disabled'}>Undo</button><button type="button" class="btn" id="copy">Copy chart</button><button type="button" class="btn" id="save">Save</button></div></div>
  <div class="traits"><strong>${5-n} of 5 changed</strong>${tr.map(x=>`<span class="tr${x.sh?'':' ch'}">${esc(x.n)}</span>`).join('')}</div>
  <p class="verdict${n>=TOOCLOSE?' warn':''}">${n>=TOOCLOSE?'Still very close to '+esc(seedName)+'. Press Try again or pick Fresh or Far.':n===3?'Familiar on purpose. Your own melody and words make it yours.':'Far enough from '+esc(seedName)+' to be your own.'}</p>
- <ul class="moves">${R.done.map(id=>{const nt=R.notes.find(x=>x.k===id);return`<li><b>${esc(MOVEN[id])}.</b> ${nt?esc(nt.t(R)):'See the marked chords.'}</li>`}).join('')}</ul>
+ ${legend()}<ul class="moves">${R.done.map(id=>{const nt=R.notes.find(x=>x.k===id);return`<li><b>${esc(MOVEN[id])}.</b> ${nt?esc(nt.t(R)):'See the marked chords.'}</li>`}).join('')}</ul>
  ${R.secs.map((s,si)=>{const w=s.ch.filter(c=>c.why).map(c=>typeof c.why==='function'?c.why(R):c.why).concat(s.notes.map(f=>f(R)));
   return`<section class="sec"><div class="sh"><h3>${esc(s.name)}</h3><span class="from">from the original ${esc((s.src.name||'').toLowerCase())}</span><button type="button" class="btn${SD.keep.has(s.idx)?' on':''}" data-keep="${s.idx}" aria-pressed="${SD.keep.has(s.idx)}">${SD.keep.has(s.idx)?'Kept':'Keep'}</button></div>
-  <p class="seedl">Original: ${s.src.ch.map(c=>esc(rnS(c,R.m))).join(' – ')}</p>
+  <p class="path"><b>${esc(pathTxt(s,R.m))}.</b> ${esc(cadence(s,R.m))}</p><p class="seedl">Original: ${s.src.ch.map(c=>esc(rnS(c,R.m))).join(' – ')} <span>(${esc(pathTxt(s.src,R.m))})</span></p>
   <div class="tiles">${s.ch.map((c,i)=>tile(s,si,c,i)).join('')}</div>
   ${SEL&&SEL[0]===si?altsHTML(si,SEL[1]):''}
   ${w.length?`<ul class="why">${[...new Set(w)].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>`}).join('')}
  <p class="foot">Tap any chord for other chords that fit that spot. Keep the sections you like, then Try again to rework the rest. Now hum a melody of your own over it, never the original's.</p>`;
 }
-function altsHTML(si,i){const s=R.secs[si],c=s.ch[i],a=altsFor(s,i);
- return`<div class="alts"><p>Other chords for <b>${esc(rnS(c,R.m))}</b> here${a.length?'':': none fit the chords around it'}.</p><div class="opts">${a.map((x,k)=>`<button type="button" class="alt" data-alt="${si}.${i}.${k}"><b>${esc(rnS(x.nc,R.m))}</b>${esc(nmS(x.nc,R))}<small>${esc(x.why)}</small></button>`).join('')}<button type="button" class="btn" data-close>Close</button></div></div>`}
+function altsHTML(si,i){const s=R.secs[si],c=s.ch[i],a=altsFor(s,i).map((x,k)=>({...x,k})),x=job(c,R.m);
+ const btn=x2=>`<button type="button" class="alt" data-alt="${si}.${i}.${x2.k}"><b>${esc(rnS(x2.nc,R.m))}</b>${esc(nmS(x2.nc,R))} ${jobChip(x2.nc,R.m)}<small>${esc(x2.why)}</small></button>`;
+ const same=a.filter(y=>y.same),col=a.filter(y=>!y.same);
+ return`<div class="alts"><p><b>${esc(rnS(c,R.m))} is ${x.j==='C'?'a colour':x.j==='PD'?'an Away':'a '+JOBN[x.j]} chord${x.tg!=null?', aimed at '+esc(rnS(sk(x.tg,c.secq||'min',null),R.m)):''}.</b> ${esc(JOBT[x.j])}</p>
+ ${same.length?`<h4>Same job, different colour</h4><div class="opts">${same.map(btn).join('')}</div>`:''}
+ ${col.length?`<h4>Change the job or add colour</h4><div class="opts">${col.map(btn).join('')}</div>`:''}
+ ${a.length?'':'<p>No other chords fit the chords around it here.</p>'}<div class="opts"><button type="button" class="btn" data-close>Close</button></div></div>`}
 
 $('#page').addEventListener('click',e=>{
  const t=e.target.closest('[data-t]');if(t){const[a,b]=t.dataset.t.split('.').map(Number);SEL=SEL&&SEL[0]===a&&SEL[1]===b?null:[a,b];render();const el=$('.alts');if(el)el.querySelector('button')?.focus();return}
