@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fresh Pages</title>
-<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. Each chord is labelled with its job in functional harmony (home, away, tension) and each section names its cadence. Search any song by title or artist to load its chords. A clean chord-chart reharmonizer and song starter generator with strummed playback. Shapes are chosen for smooth voice leading (open, up the neck, or with a capo), and each chord shows which notes hold, step or resolve. Charts can be pasted (lyrics are stripped automatically) or sent from a chord page with a one-tap bookmark.">
+<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. Each chord is labelled with its job in functional harmony (home, away, tension) and each section names its cadence. Search any song by title or artist to load its chords. A clean chord-chart reharmonizer and song starter generator with strummed playback. A short guided tour explains each part and can be reopened from How it works. Shapes are chosen for smooth voice leading (open, up the neck, or with a capo), and each chord shows which notes hold, step or resolve. Charts can be pasted (lyrics are stripped automatically) or sent from a chord page with a one-tap bookmark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,14 @@ details.lib summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44p
 #saved li{display:flex;gap:6px;align-items:center}
 #saved li button.ld{flex:1;text-align:left;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 10px}
 #saved li button.x{width:44px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#howto{margin-left:auto;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #4a4f5c;background:transparent;color:#f3f4f7;font-weight:600}
+#howto:hover{background:#262a33}
+#tour{position:fixed;inset:0;z-index:50}
+.tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,12,18,.62);outline:3px solid var(--acc);pointer-events:none}
+.tcard{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.tcard h2{font-size:24px;margin:2px 0 6px}.tcard p{margin:0 0 10px}.tstep{font-size:13px;color:var(--mute)}
+.tbtns{display:flex;gap:8px;justify-content:flex-end;margin:12px 0 6px}
+body.touring{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -130,7 +138,7 @@ details.lib summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44p
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Fresh Pages</h1><p>Bring a chord chart. Get back a fresh song starter: the same feel, new harmony, open shapes, ready to record.</p></div></header>
+<header><div class="in"><h1>Fresh Pages</h1><p>Bring a chord chart. Get back a fresh song starter: the same feel, new harmony, open shapes, ready to record.</p><button type="button" id="howto">How it works</button></div></header>
 <main>
 <section id="src" class="panel" aria-labelledby="srch">
  <h2 id="srch">Your chord chart</h2>
@@ -1205,6 +1213,39 @@ if(IMP&&IMP.tx){if(!putChart(IMP.tx,{ti:String(IMP.ti||'').slice(0,120),by:Strin
 else if(ST.inp&&ST.inp.tx)loadInputs(ST.inp);
 if(!$('#tx').value.trim()){const x=COMMON.find(c=>/Stand By Me/.test(c.title))||COMMON[0];loadInputs({ti:x.title,by:x.by,tx:chartText({...x,secs:seedParse(x.txt,x.t,x.m).secs}),key:x.t,mode:x.m,bpm:x.bpm,meter:x.meter})}
 if(readSeed(true))go();
+
+// ---------- tutorial: a short guided tour; can be turned off for good and brought back with "How it works" ----------
+const TOUR=[
+ ['#lib','Find a song','Search any song by title or artist. Built-in songs come with verse and chorus already marked.'],
+ ['#tx','Or bring your own chart','Paste chords from anywhere, even a whole chord page: lyrics are stripped out. Check the "Read as" line below to see the key and Roman numerals it found.'],
+ ['#far','Pick how far to move','Close keeps the feel and changes a few things. Fresh and Far rework more of the chords. Then press Re-harmonize.'],
+ ['.tiles','Your fresh page','Each chord shows its numeral, its job (Home, Away or Tension), the shape to play, and how the notes move from the chord before. Tap any chord for other chords and smoother shapes.'],
+ ['.vrow','Shapes that flow','Open, up the neck, or with a capo. Shapes are picked so as few fingers move as possible.'],
+ ['.tools','Play, rework, keep','Play it, Try again for a new take (sections you Keep stay put), Undo, Copy the chart for your DAW notes, or Save it.'],
+ ['#grab','One tap from a chord page','Add the Send to Fresh Pages bookmark to pull a chart in from Ultimate Guitar or other chord sites.']];
+let TI=0;const tourEl=document.createElement('div');tourEl.id='tour';tourEl.hidden=true;document.body.appendChild(tourEl);
+function tourSteps(){return TOUR.filter(t=>{const e=$(t[0]);return e&&e.getClientRects().length})}
+function tourDraw(){const L=tourSteps();if(!L.length){tourEnd();return}TI=Math.max(0,Math.min(TI,L.length-1));const[sel,h,txt]=L[TI],el=$(sel);
+ if(sel==='#grab')el.open=true;
+ el.scrollIntoView({block:'center',behavior:'auto'});const r=el.getBoundingClientRect(),pad=6;
+ tourEl.innerHTML=`<div class="tspot" style="top:${r.top-pad}px;left:${r.left-pad}px;width:${r.width+pad*2}px;height:${Math.min(r.height+pad*2,innerHeight-20)}px"></div>
+ <div class="tcard" role="dialog" aria-modal="true" aria-labelledby="th" tabindex="-1"><p class="tstep">${TI+1} of ${L.length}</p><h2 id="th">${esc(h)}</h2><p>${esc(txt)}</p>
+ <label class="chk"><input type="checkbox" id="tnever"${ST.tourOff?' checked':''}> Don't show this again</label>
+ <div class="tbtns"><button type="button" class="btn" id="tskip">Close</button>${TI?'<button type="button" class="btn" id="tback">Back</button>':''}<button type="button" class="btn on" id="tnext">${TI===L.length-1?'Done':'Next'}</button></div>
+ <p class="hint">You can open this again any time with How it works, at the top.</p></div>`;
+ const c=tourEl.querySelector('.tcard'),below=r.bottom+12,ch=c.offsetHeight;
+ if(innerWidth<600){c.style.left='12px';c.style.right='12px';c.style.top=(r.top>innerHeight/2?12:innerHeight-ch-12)+'px'}
+ else if(r.height>innerHeight*.45){c.style.left=Math.max(12,innerWidth-c.offsetWidth-24)+'px';c.style.top=(innerHeight-ch-24)+'px'}
+ else{c.style.left=Math.max(12,Math.min(r.left,innerWidth-c.offsetWidth-12))+'px';c.style.top=(below+ch<innerHeight?below:Math.max(12,r.top-ch-12))+'px'}
+ c.focus()}
+function tourStart(){TI=0;tourEl.hidden=false;document.body.classList.add('touring');tourDraw()}
+function tourEnd(){tourEl.hidden=true;tourEl.innerHTML='';document.body.classList.remove('touring');$('#howto').focus()}
+tourEl.addEventListener('click',e=>{const id=e.target.id;if(id==='tnext'){if(TI>=tourSteps().length-1)tourEnd();else{TI++;tourDraw()}}else if(id==='tback'){TI--;tourDraw()}else if(id==='tskip')tourEnd()});
+tourEl.addEventListener('change',e=>{if(e.target.id==='tnever'){ST.tourOff=e.target.checked;store()}});
+document.addEventListener('keydown',e=>{if(tourEl.hidden)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('#tnext')?.click();else if(e.key==='ArrowLeft')$('#tback')?.click()});
+addEventListener('resize',()=>{if(!tourEl.hidden)tourDraw()});
+$('#howto').onclick=tourStart;
+if(!ST.tourOff&&!IMP)setTimeout(tourStart,400);
 }
 
 </script>
