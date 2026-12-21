@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fresh Pages</title>
-<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. Each chord is labelled with its job in functional harmony (home, away, tension) and each section names its cadence. A clean chord-chart reharmonizer and song starter generator with strummed playback. Shapes are chosen for smooth voice leading (open, up the neck, or with a capo), and each chord shows which notes hold, step or resolve. Charts can be pasted (lyrics are stripped automatically) or sent from a chord page with a one-tap bookmark.">
+<meta name="claude:search" content="Fresh Pages is a guitar songwriting tool that takes a chord chart and re-harmonizes it into a fresh song starter. Paste chords, chord names, fret shapes or Roman numerals, pick how far to move, and get a new progression with Roman numerals, open-string shapes, reasons for each change and a similarity check. Each chord is labelled with its job in functional harmony (home, away, tension) and each section names its cadence. Search any song by title or artist to load its chords. A clean chord-chart reharmonizer and song starter generator with strummed playback. Shapes are chosen for smooth voice leading (open, up the neck, or with a capo), and each chord shows which notes hold, step or resolve. Charts can be pasted (lyrics are stripped automatically) or sent from a chord page with a one-tap bookmark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,9 @@ textarea{min-height:190px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .lbl{display:flex;justify-content:space-between;align-items:end}.link{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;min-height:36px;padding:0 4px}
 .bm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none;cursor:grab}
 .lbl span{display:flex;gap:4px}
+#libres ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:340px;overflow:auto}
+#libres button{width:100%;text-align:left;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 10px}
+#libres button:hover{border-color:var(--mute)}#libres span{color:var(--mute)}#libres small{color:var(--acc);font-weight:600}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .err{font-size:14px;color:var(--warn);margin:6px 0 0}
 .go{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font-size:18px;font-weight:600}
@@ -132,9 +135,9 @@ details.lib summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44p
 <section id="src" class="panel" aria-labelledby="srch">
  <h2 id="srch">Your chord chart</h2>
  <p class="sub">Paste a chart from anywhere: chord names, a chords-over-lyrics sheet, fret shapes like 332010, or numerals like I vi IV V.</p>
- <label for="lib">Or load a song from the library</label>
- <input id="lib" list="libl" placeholder="Search 170 songs by title or artist" autocomplete="off">
- <datalist id="libl"></datalist>
+ <label for="lib">Find a song</label>
+ <input id="lib" type="search" placeholder="Search any song by title or artist" autocomplete="off" enterkeyhint="search">
+ <div id="libres" aria-live="polite"></div>
  <div class="row"><div><label for="ti">Title</label><input id="ti" placeholder="Song title"></div><div><label for="by">Artist</label><input id="by" placeholder="Optional"></div></div>
  <div class="lbl"><label for="tx">Chords</label><span><button type="button" class="link" id="paste">Paste</button><button type="button" class="link" id="clr">Clear</button></span></div>
  <textarea id="tx" spellcheck="false" placeholder="[Verse]&#10;G D Em C&#10;[Chorus]&#10;Em C G D"></textarea>
@@ -908,6 +911,37 @@ function skel(text){
  while(out.length&&out[0]==='')out.shift();
  return{text:out.join('\n'),chordLines:chordLines,dropped:dropped};
 }
+// Turns one long run of chords (no sections) into a sectioned chart: drops tab clutter and notes, finds the repeating phrases.
+function streamChart(str){
+ var CH=/^[A-G](#|b)?(maj|min|mi|m|M|dim|aug|sus|add|\+|-)?\d*((sus|add|maj|M|no|b|#|\+|-)?\d+)*(\/[A-G](#|b)?)?$/;
+ var LAB=/^(intro|verse|pre-?chorus|chorus|refrain|bridge|outro|interlude|instrumental|solo|hook|coda)/i;
+ var toks=[];
+ String(str).split(/\n/).forEach(function(line){
+  if(/[|-]{4,}|^\s*[eBGDAE]\s*\|/.test(line))return;
+  line=line.replace(/\([^)]*[a-z]{3,}[^)]*\)/gi,' ').replace(/\((\d)\)/g,'sus$1').replace(/[()]/g,' ');
+  line.split(/\s+/).forEach(function(t){if(!t||LAB.test(t))return;
+   t=t.replace(/^([A-G][#b]?)([24])$/,'$1sus$2').replace(/^([A-G][#b]?7)([24])$/,'$1sus$2');
+   if(CH.test(t)&&!/^[A-G][#b]?5$/.test(t)&&toks[toks.length-1]!==t)toks.push(t)})});
+ if(toks.length<3)return null;
+ var key=function(a){return a.join(' ')};
+ function occ(a){var k=0,L=a.length;for(var j=0;j+L<=toks.length;){if(key(toks.slice(j,j+L))===key(a)){k++;j+=L}else j++}return k}
+ var phrases=[],i=0;
+ while(i<toks.length){var best=null;
+  [4,3,5,6,8,2].forEach(function(L){if(i+L>toks.length)return;var a=toks.slice(i,i+L),o=occ(a),s=o>=2?o*L*(L===4?1.2:L===2?.5:1):L*.3;if(!best||s>best.s)best={a:a,s:s}});
+  if(!best)best={a:toks.slice(i),s:0};
+  var a=best.a,L=a.length;i+=L;while(i+L<=toks.length&&key(toks.slice(i,i+L))===key(a))i+=L;phrases.push(a)}
+ var norm=function(a){var s=[];for(var k=0;k<a.length;k++)s.push(key(a.slice(k).concat(a.slice(0,k))));s.sort();return s[0]};
+ var seen={},order=[];
+ phrases.forEach(function(a){if(a.length<2)return;var k=norm(a);if(!seen[k]){seen[k]={a:a,n:0};order.push(k)}seen[k].n+=occ(a)});
+ var inside=function(k,big){var b=seen[big].a,d=' '+key(b.concat(b))+' ';return(' '+key(seen[k].a)+' ').length<d.length&&d.indexOf(' '+key(seen[k].a)+' ')>=0};
+ order=order.filter(function(k,j){return!order.slice(0,j).some(function(b){return seen[b].a.length>seen[k].a.length&&inside(k,b)})});
+ var keep=order.filter(function(k){return seen[k].n>=2});if(keep.length<2)keep=order.slice(0,3);
+ if(keep.length>2){var rest=keep.slice(1).sort(function(x,y){return seen[y].n-seen[x].n});keep=[keep[0]].concat(rest)}
+ keep=keep.slice(0,3);
+ var names=['Verse','Chorus','Bridge'];
+ return keep.map(function(k,j){return'['+names[j]+']\n'+seen[k].a.join(' ')}).join('\n\n');
+}
+if(typeof module!=='undefined')module.exports=streamChart;
 
 const BM="javascript:%28function%28%29%7Bvar%20U%3D%27https%3A%2F%2Fjasonwatson-tech.github.io%2Ffresh-changes%2Ffresh-pages%2F%27%3Bvar%20tx%3D%27%27%2Cti%3D%27%27%2Cby%3D%27%27%2Ckey%3D%27%27%2Ccapo%3D0%2Cd%3Dnull%3Btry%7Bvar%20s%3Ddocument.querySelector%28%27.js-store%27%29%3Bif%28s%29d%3DJSON.parse%28s.getAttribute%28%27data-content%27%29%29.store.page.data%3B%7Dcatch%28e%29%7B%7Dtry%7Bif%28%21d%26%26window.UGAPP%29d%3Dwindow.UGAPP.store.page.data%3B%7Dcatch%28e%29%7B%7Dtry%7Bif%28d%29%7Btx%3Dd.tab_view.wiki_tab.content%3Bti%3Dd.tab.song_name%7C%7C%27%27%3Bby%3Dd.tab.artist_name%7C%7C%27%27%3Bkey%3Dd.tab.tonality_name%7C%7C%27%27%3Bcapo%3D%2B%28%28d.tab_view.meta%7C%7C%7B%7D%29.capo%29%7C%7C0%3B%7D%7Dcatch%28e%29%7B%7Dvar%20sel%3DString%28window.getSelection%3FgetSelection%28%29%3A%27%27%29%3Bif%28sel.length%3E20%29tx%3Dsel%3Bif%28%21tx%29%7Bvar%20el%3Ddocument.querySelector%28%27pre%27%29%7C%7Cdocument.querySelector%28%27code%27%29%7C%7Cdocument.body%3Btx%3Del.innerText%3B%7Dif%28%21ti%29%7Bvar%20m%3Ddocument.title.match%28%2F%5E%28.%2A%3F%29%5Cs%2B%28%3F%3Achords%7Ctab%7Ctabs%7Cukulele%20chords%29%3F%5Cs%2A%28%3F%3Aby%7C-%7C%5Cu2013%29%5Cs%2B%28.%2A%3F%29%28%3F%3A%5Cs%2B%40%7C%5Cs%2B%5C%7C%7C%5Cs%2B-%5Cs%7C%24%29%2Fi%29%3Bif%28m%29%7Bti%3Dm%5B1%5D%3Bby%3Dm%5B2%5D%3B%7Delse%20ti%3Ddocument.title.slice%280%2C80%29%3B%7Dfunction%20skel%28text%29%7Bvar%20CH%3D%2F%5E%5C%28%3F%5BA-G%5D%28%23%7Cb%7C%5Cu266f%7C%5Cu266d%29%3F%28maj%7Cmin%7Cmi%7Cm%7CM%7Cdim%7Caug%7Csus%7Cadd%7C%5C%2B%7C%5Cu00b0%7C%5Cu00f8%7C-%29%3F%5Cd%2A%28%5C%28%3F%28sus%7Cadd%7Cmaj%7CM%7Cno%7Cb%7C%23%7C%5Cu266d%7C%5Cu266f%7C%5C%2B%7C-%29%3F%5Cd%2B%5C%29%3F%29%2A%28%5C%2F%5BA-G%5D%28%23%7Cb%7C%5Cu266f%7C%5Cu266d%29%3F%29%3F%5C%29%3F%28%5B%2Ax%5Cu00d7%5D%5Cd%29%3F%24%2F%3Bvar%20NEU%3D%2F%5E%28%5C%7C%7C%5C%7C%5C%7C%7C%5C%2F%7C-%2B%7C%5Cu2013%7C%5Cu2014%7C%25%7C%5C.%2B%7Cn%5C.%3Fc%5C.%3F%7C%5C%28%3Fx%5Cd%2B%5C%29%3F%7C%5C%28%3F%5Cd%2Bx%5C%29%3F%7C%5C%28%3Frepeat%5C%29%3F%7C%3A%5C%7C%5C%7C%3F%7C%5C%7C%5C%7C%3F%3A%29%24%2Fi%3Bvar%20LAB%3D%2F%5E%5Cs%2A%5B%5C%5B%28%5D%3F%5Cs%2A%28%28intro%7Cverse%7Cpre%5B-%20%5D%3Fchorus%7Cchorus%7Cpost%5B-%20%5D%3Fchorus%7Crefrain%7Cbridge%7Cmiddle%28%208%7C%20eight%29%3F%7Coutro%7Cinterlude%7Cinstrumental%7Csolo%7Chook%7Ccoda%7Cbreak%7Cending%29%5Cb%5B%5E%5C%5D%5Cn%5D%7B0%2C24%7D%3F%29%5Cs%2A%5B%5C%5D%29%5D%3F%5Cs%2A%3A%3F%5Cs%2A%24%2Fi%3Bvar%20out%3D%5B%5D%2Cdropped%3D0%2CchordLines%3D0%3BString%28text%29.replace%28%2F%5Cr%2Fg%2C%27%27%29.replace%28%2F%5C%5B%5C%2F%3F%28ch%7Ctab%29%5C%5D%2Fg%2C%27%27%29.split%28%27%5Cn%27%29.forEach%28function%28raw%29%7Bvar%20ln%3Draw.replace%28%2F%5Cu00a0%2Fg%2C%27%20%27%29.trim%28%29%3Bif%28%21ln%29%7Bif%28out.length%26%26out%5Bout.length-1%5D%21%3D%3D%27%27%29out.push%28%27%27%29%3Breturn%7Dvar%20m%3DLAB.exec%28ln%29%3Bif%28m%26%26ln.length%3C40%29%7Bout.push%28%27%5B%27%2Bm%5B1%5D.replace%28%2F%5Cs%2B%2Fg%2C%27%20%27%29.replace%28%2F%5E.%2F%2Cfunction%28c%29%7Breturn%20c.toUpperCase%28%29%7D%29%2B%27%5D%27%29%3Breturn%7Dif%28%2F%5E%5Cs%2A%5BeBGDAE%5D%5Cs%2A%5C%7C%2F.test%28raw%29%29%7Bdropped%2B%2B%3Breturn%7Dvar%20toks%3Dln.replace%28%2F%5C%7C%2Fg%2C%27%20%7C%20%27%29.split%28%2F%5Cs%2B%2F%29.filter%28Boolean%29%2Cc%3D0%2Cn%3D0%3Btoks.forEach%28function%28t%29%7Bif%28NEU.test%28t%29%29return%3Bn%2B%2B%3Bif%28CH.test%28t%29%29c%2B%2B%7D%29%3Bif%28c%3E0%26%26c%2Fn%3E%3D0.75%29%7Bout.push%28toks.filter%28function%28t%29%7Breturn%20CH.test%28t%29%7C%7Ct%3D%3D%3D%27%7C%27%7C%7Ct%3D%3D%3D%27%25%27%7C%7C%2F%5E%5C%28%3Fx%5Cd%5C%29%3F%24%2Fi.test%28t%29%7D%29.join%28%27%20%27%29%29%3BchordLines%2B%2B%7Delse%20dropped%2B%2B%3B%7D%29%3Bwhile%28out.length%26%26out%5Bout.length-1%5D%3D%3D%3D%27%27%29out.pop%28%29%3Bwhile%28out.length%26%26out%5B0%5D%3D%3D%3D%27%27%29out.shift%28%29%3Breturn%7Btext%3Aout.join%28%27%5Cn%27%29%2CchordLines%3AchordLines%2Cdropped%3Adropped%7D%3B%7Dvar%20r%3Dskel%28tx%29%3Bif%28r.chordLines%3C2%29%7Balert%28%27Fresh%20Pages%3A%20no%20chord%20chart%20found%20on%20this%20page.%20Select%20the%20chords%20with%20your%20mouse%20or%20finger%2C%20then%20tap%20the%20bookmark%20again.%27%29%3Breturn%3B%7Dvar%20u%3DU%2B%27%23import%3A%27%2BencodeURIComponent%28JSON.stringify%28%7Bti%3Ati%2Cby%3Aby%2Ckey%3Akey%2Ccapo%3Acapo%2Ctx%3Ar.text%7D%29%29%3Bif%28%21window.open%28u%2C%27_blank%27%29%29location.href%3Du%3B%7D%29%28%29%3B";
 {
@@ -962,9 +996,24 @@ FIELDS.forEach(k=>$('#'+k).addEventListener('input',()=>{if(k==='tx'&&!$('#tx').
 // library: preloaded skeletons + a few common charts. Loading one writes its chords into the box so it can be edited.
 function chartText(x){const T0=skT(x.t,x.m);return x.secs.map(s=>`[${s.name}]\n`+s.ch.map((c,i)=>{const n=chordName(skObj(c,T0,x.m),T0,x.m).replace(/♯/g,'#').replace(/♭/g,'b'),b=Math.round((s.dur[i]||4)/4);return b>1?n+'*'+b:n}).join(' ')).join('\n')}
 function libList(){const L=COMMON.map(x=>({...x,secs:(seedParse(x.txt,x.t,x.m)||{secs:[]}).secs})).concat(CHARTS);return L}
-function fillLib(){const L=libList();$('#libl').innerHTML=L.map(x=>`<option value="${esc(x.title+' · '+x.by)}"></option>`).join('');$('#lib').placeholder=`Search ${L.length} songs by title or artist`}
-$('#lib').addEventListener('change',e=>{const v=e.target.value,x=libList().find(y=>y.title+' · '+y.by===v);if(!x||!x.secs.length)return;
- loadInputs({ti:x.title,by:x.by,tx:chartText(x),key:x.t,mode:x.m,bpm:x.bpm,meter:x.meter});e.target.value='';readSeed();saveInputs();toast('Loaded '+x.title+(x.src?'. Check the key: it may be capo shapes.':''))});
+function fillLib(){$('#lib').placeholder=`Search any song by title or artist`}
+// song search: built-in charts (with sections) first, then the 135,000-song online library (chords only, sections guessed)
+const HFDS='lluccardoner/melodyGPT-song-chords-text-1';let LR=[],lq=0,lt=0;
+function libShow(local,online,note){LR=[...local.map(x=>({k:'l',x})),...online.map(x=>({k:'o',x}))];
+ $('#libres').innerHTML=(LR.length?`<ul>${LR.map((r,j)=>`<li><button type="button" data-lr="${j}"><b>${esc(r.k==='l'?r.x.title:r.x.song_name)}</b> <span>${esc(r.k==='l'?r.x.by:r.x.artist_name)}</span>${r.k==='l'?' <small>with sections</small>':''}</button></li>`).join('')}</ul>`:'')+(note?`<p class="hint">${esc(note)}</p>`:'')}
+async function libSearch(q,tries){const my=lq;const local=libList().filter(x=>normq(x.title+' '+x.by).includes(normq(q))).slice(0,5);
+ if(q.length<3){libShow(local,[],'');return}libShow(local,[],'Searching 135,000 songs…');
+ const u='https://datasets-server.huggingface.co/search?'+new URLSearchParams({dataset:HFDS,config:'default',split:'train',query:q,length:'12'});
+ try{const r=await fetch(u),j=await r.json();if(my!==lq)return;
+  if(j.error){if(/loading/i.test(j.error)&&(tries||0)<10){libShow(local,[],'Waking up the song library. This can take up to a minute the first time…');setTimeout(()=>{if(my===lq)libSearch(q,(tries||0)+1)},6000);return}throw new Error(j.error)}
+  const rows=(j.rows||[]).map(x=>x.row).filter(x=>x&&x.chords_str);libShow(local,rows,rows.length||local.length?'':'No songs found. Try fewer words, or just the artist.')}
+ catch(e){if(my===lq)libShow(local,[],'The online song library could not be reached from here. It works on the public Fresh Pages site; the built-in songs still work.')}}
+$('#lib').addEventListener('input',e=>{const q=e.target.value.trim();lq++;clearTimeout(lt);if(!q){$('#libres').innerHTML='';return}lt=setTimeout(()=>libSearch(q),450)});
+$('#lib').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#libres button');if(b)b.click()}if(e.key==='Escape'){$('#libres').innerHTML='';e.target.value=''}});
+$('#libres').addEventListener('click',e=>{const b=e.target.closest('[data-lr]');if(!b)return;const r=LR[+b.dataset.lr];if(!r)return;
+ if(r.k==='l'){const x=r.x;loadInputs({ti:x.title,by:x.by,tx:chartText(x),key:x.t,mode:x.m,bpm:x.bpm,meter:x.meter});readSeed();saveInputs();toast('Loaded '+x.title+(x.src?'. Check the key: it may be capo shapes.':''))}
+ else{const t=streamChart(r.x.chords_str);if(!t||!putChart(t,{ti:r.x.song_name,by:r.x.artist_name})){toast('That one has no usable chords. Try another version.');return}toast('Loaded '+r.x.song_name+'. Sections are a guess from the chord pattern: check them in the Chords box.')}
+ $('#lib').value='';$('#libres').innerHTML='';lq++;SD.keep.clear();R=null;go();if(innerWidth<980)$('#page').scrollIntoView()});
 (async()=>{for(const u of['data/charts.json','../data/charts.json']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.charts)){CHARTS=j.charts.map(cleanChart).filter(Boolean);break}}catch(e){}}fillLib()})();
 
 // how far
